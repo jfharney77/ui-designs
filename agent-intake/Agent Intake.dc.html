@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet" />
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .gap32{gap:32px}
+          .muted{color:#636363}
+          .pageTitle{font-size:40px;font-weight:300;line-height:1.2}
+          .stepBox{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 12px;border:1px solid #D2D2D2;border-radius:2px;background:#FFFFFF;font-size:14px;font-weight:400;color:#636363;text-align:center}
+          .stepBoxActive{border:1px solid #0672CB;color:#0672CB;font-weight:700}
+          .stepBoxDone{border:1px solid #0672CB;background:#EBF5FC;color:#0672CB;font-weight:400}
+          .check{font-size:13px;font-weight:700}
+          .card{background:#FFFFFF;border:1px solid #D2D2D2;border-radius:4px}
+          .stepTitle{font-size:28px;font-weight:400;line-height:1.25}
+          .zone{background:#F5F6F7;border-radius:4px;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}
+          .contractBox{border:1px solid #D2D2D2;border-radius:2px;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+          .contractName{font-size:15px;font-weight:700}
+          .modeBtn{padding:10px 20px;border:1px solid #D2D2D2;border-radius:2px;background:#FFFFFF;color:#636363;font-size:14px;font-weight:400;cursor:pointer}
+          .modeBtnActive{border:1px solid #0672CB;color:#0672CB;font-weight:700}
+          .btnSmall{font-size:13px;padding:8px 16px}
+          .err{color:#CE1126;font-size:14px}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer;font-family:inherit}
+          .btnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB}
+          .btnPrimary:hover{background:#0059A8;border-color:#0059A8}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB}
+          .btnSecondary:hover{background:#EBF5FC}
+          .doneMark{width:56px;height:56px;border-radius:50%;background:#0672CB;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:26px}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="min-height:100vh;background:#F5F6F7" data-screen-label="Agent Intake">
+
+        <div style="background:#FFFFFF;border-bottom:1px solid #D2D2D2">
+          <div class="fx ac jb" style="width:min(1180px,94vw);margin:0 auto;height:56px">
+            <div class="fx ac" style="gap:36px">
+              <img src="./delllogo.png" alt="Dell Technologies" style="height:28px;width:auto;display:block" />
+              <div class="fx ac" style="gap:24px;font-size:14px;color:#161616">
+                <span>Products</span>
+                <span>Solutions</span>
+                <span>Services</span>
+                <span style="color:#0672CB;font-weight:700">Support</span>
+              </div>
+            </div>
+            <div class="muted" style="font-size:14px">Sign In</div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF">
+          <div class="fx col gap12" style="width:min(960px,92vw);margin:0 auto;padding:48px 0">
+            <div class="pageTitle">New agent intake process</div>
+            <div class="muted" style="font-size:16px;max-width:64ch;line-height:1.5">Five human-in-the-loop checkpoints take a proposal from raw idea to a committed delivery path.</div>
+          </div>
+        </div>
+
+        <div class="fx col gap32" style="width:min(960px,92vw);margin:0 auto;padding:32px 0 80px">
+
+          <div class="fx" style="gap:8px">
+            <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+              <div class="{{ s.cls }}">
+                <sc-if value="{{ s.done }}" hint-placeholder-val="{{ false }}">
+                  <span class="check">✓</span>
+                </sc-if>
+                <span>{{ s.title }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ true }}">
+            <div class="card fx col" style="padding:40px">
+              <div class="stepTitle">{{ stepTitle }}</div>
+              <div class="muted" style="font-size:15px;line-height:1.55;max-width:64ch;margin-top:12px">{{ stepDesc }}</div>
+              <sc-if value="{{ notStep4 }}" hint-placeholder-val="{{ true }}">
+                <div class="zone" style="margin-top:28px">
+                  <div class="muted" style="font-size:14px;max-width:44ch;line-height:1.5">Content, inputs, and outputs for this step will be mapped out in a later pass.</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ isStep4 }}" hint-placeholder-val="{{ false }}">
+                <div class="fx col" style="gap:28px;margin-top:28px">
+                  <div class="fx col gap12">
+                    <div style="font-size:16px;font-weight:700">Agent contracts</div>
+                    <sc-if value="{{ noContracts }}" hint-placeholder-val="{{ true }}">
+                      <div class="muted" style="font-size:14px">No agent contracts defined yet. Add one below or import from JSON.</div>
+                    </sc-if>
+                    <sc-for list="{{ contractRows }}" as="c" hint-placeholder-count="2">
+                      <div class="contractBox">
+                        <div class="fx col gap4" style="min-width:0">
+                          <div class="contractName">{{ c.name }}</div>
+                          <div class="muted" style="font-size:14px;line-height:1.5">{{ c.description }}</div>
+                          <div class="muted" style="font-size:14px">{{ c.meta }}</div>
+                        </div>
+                        <button class="btn btnSecondary btnSmall" onClick="{{ c.remove }}">Remove</button>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div class="fx col gap16">
+                    <div class="fx" style="gap:8px">
+                      <button class="{{ manualBtnCls }}" onClick="{{ setManual }}">Enter manually</button>
+                      <button class="{{ importBtnCls }}" onClick="{{ setImport }}">Import JSON</button>
+                    </div>
+                    <sc-if value="{{ modeManual }}" hint-placeholder-val="{{ true }}">
+                      <dc-import name="ContractManualEntry" onadd="{{ addContract }}" hint-size="100%,520px"></dc-import>
+                    </sc-if>
+                    <sc-if value="{{ modeImport }}" hint-placeholder-val="{{ false }}">
+                      <dc-import name="ContractJsonImport" onadd="{{ addContract }}" hint-size="100%,460px"></dc-import>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{ hasStep4Error }}" hint-placeholder-val="{{ false }}">
+                    <div class="err">{{ step4Error }}</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <div class="fx ac jb" style="margin-top:32px">
+                <div>
+                  <sc-if value="{{ canBack }}" hint-placeholder-val="{{ true }}">
+                    <button class="btn btnSecondary" onClick="{{ back }}">Back</button>
+                  </sc-if>
+                </div>
+                <div class="fx ac gap12">
+                  <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+                    <button class="btn btnPrimary" onClick="{{ next }}">Continue to {{ nextTitle }}</button>
+                  </sc-if>
+                  <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+                    <button class="btn btnPrimary" onClick="{{ submit }}">Submit intake</button>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+            <div class="card fx col ac gap16" style="padding:64px 40px;text-align:center" data-screen-label="Intake submitted">
+              <div class="doneMark">✓</div>
+              <div style="font-size:28px;font-weight:400">Intake submitted</div>
+              <div class="muted" style="font-size:15px;max-width:52ch;line-height:1.55">All five checkpoints are complete. The intake:submitted event has been emitted for downstream handling.</div>
+              <button class="btn btnSecondary" onClick="{{ restart }}" style="margin-top:8px">Start a new intake</button>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = { step: 1, submitted: false, contracts: [], entryMode: "manual", step4Error: "" };
+          this.defs = [
+            { title: "Ideate", desc: "Capture the raw idea. Humans frame the problem, sketch the opportunity, and articulate why an agent is the right shape for it." },
+            { title: "Assess & Align", desc: "Evaluate feasibility and fit. Stakeholders weigh the idea against strategy, constraints, and existing work, and align on whether to carry it forward." },
+            { title: "Exec Sign-off", desc: "Executive review of the aligned proposal. A named approver signs off before any design investment is made." },
+            { title: "Spec Design", desc: "Define each proposed agent's use case and its agent contract: name, description, latency guarantee, and UCR guarantee. Contracts must be defined before submitting for approval." },
+            { title: "Path Decision", desc: "Decide the delivery path for the specified agent, confirm the record is complete, and submit the intake." }
+          ];
+        }
+        renderVals() {
+          const step = this.state.step;
+          const submitted = this.state.submitted;
+          const steps = this.defs.map((d, i) => {
+            const n = i + 1;
+            const done = submitted || n < step;
+            const active = !submitted && n === step;
+            return {
+              title: d.title,
+              done: done,
+              cls: "stepBox" + (done ? " stepBoxDone" : active ? " stepBoxActive" : "")
+            };
+          });
+          const d = this.defs[step - 1];
+          const contracts = this.state.contracts;
+          const contractRows = contracts.map((c, i) => ({
+            name: c.name,
+            description: c.description,
+            meta: "Latency guarantee: " + c.latency_ms + " ms · UCR guarantee: " + c.ucr,
+            remove: () => this.setState({ contracts: this.state.contracts.filter((x, j) => j !== i) })
+          }));
+          const mode = this.state.entryMode;
+          return {
+            isStep4: !submitted && step === 4,
+            notStep4: submitted || step !== 4,
+            contractRows: contractRows,
+            noContracts: contracts.length === 0,
+            modeManual: mode === "manual",
+            modeImport: mode === "import",
+            manualBtnCls: "modeBtn" + (mode === "manual" ? " modeBtnActive" : ""),
+            importBtnCls: "modeBtn" + (mode === "import" ? " modeBtnActive" : ""),
+            setManual: () => this.setState({ entryMode: "manual" }),
+            setImport: () => this.setState({ entryMode: "import" }),
+            addContract: (c) => this.setState({ contracts: this.state.contracts.concat([c]), step4Error: "" }),
+            step4Error: this.state.step4Error,
+            hasStep4Error: this.state.step4Error !== "",
+            steps: steps,
+            showPanel: !submitted,
+            submitted: submitted,
+            stepTitle: d.title,
+            stepDesc: d.desc,
+            canBack: step > 1,
+            notLast: step < 5,
+            isLast: step === 5,
+            nextTitle: step < 5 ? this.defs[step].title : "",
+            back: () => this.setState({ step: Math.max(1, this.state.step - 1) }),
+            next: () => {
+              if (this.state.step === 4 && this.state.contracts.length === 0) {
+                this.setState({ step4Error: "Define at least one agent contract before continuing." });
+                return;
+              }
+              this.setState({ step: Math.min(5, this.state.step + 1), step4Error: "" });
+            },
+            submit: () => {
+              this.setState({ submitted: true });
+              const evt = new CustomEvent("intake:submitted", { detail: { completedAt: new Date().toISOString(), steps: this.defs.map(x => x.title), contracts: this.state.contracts } });
+              window.dispatchEvent(evt);
+              console.info("intake:submitted", evt.detail);
+            },
+            restart: () => this.setState({ step: 1, submitted: false, contracts: [], entryMode: "manual", step4Error: "" })
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

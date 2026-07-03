@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .lbl{font-size:14px;color:#161616;font-weight:400}
+          .inp{border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;background:#FFFFFF;width:100%;box-sizing:border-box}
+          .inp:focus{outline:none;border-color:#0672CB}
+          .helper{font-size:13px;color:#636363}
+          .errLine{font-size:14px;color:#CE1126;line-height:1.5}
+          .btnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB;border-radius:2px;font-size:14px;font-weight:700;padding:12px 24px;cursor:pointer}
+          .btnPrimary:hover{background:#0059A8;border-color:#0059A8}
+        </style>
+      </helmet>
+
+      <div class="fx col gap16" style="max-width:560px" data-screen-label="Manual contract entry">
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-name">Name</label>
+          <input class="inp" id="cme-name" type="text" value="{{ name }}" onChange="{{ onName }}" />
+        </div>
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-desc">Description</label>
+          <textarea class="inp" id="cme-desc" rows="3" value="{{ description }}" onChange="{{ onDescription }}"></textarea>
+        </div>
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-latency">Latency guarantee (ms)</label>
+          <input class="inp" id="cme-latency" type="number" min="1" value="{{ latency }}" onChange="{{ onLatency }}" />
+        </div>
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-ucr">UCR guarantee</label>
+          <input class="inp" id="cme-ucr" type="number" min="0" max="1" step="0.01" value="{{ ucr }}" onChange="{{ onUcr }}" />
+          <div class="helper">Fraction between 0 and 1</div>
+        </div>
+        <sc-if value="{{ hasErrors }}" hint-placeholder-val="{{ false }}">
+          <div class="fx col gap4">
+            <sc-for list="{{ errors }}" as="err">
+              <div class="errLine">{{ err }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div class="fx">
+          <button class="btnPrimary" onClick="{{ add }}">Add contract</button>
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = { name: "", description: "", latency: "", ucr: "", errors: [] };
+        }
+        renderVals() {
+          return {
+            name: this.state.name,
+            description: this.state.description,
+            latency: this.state.latency,
+            ucr: this.state.ucr,
+            errors: this.state.errors,
+            hasErrors: this.state.errors.length > 0,
+            onName: (e) => this.setState({ name: e.target.value }),
+            onDescription: (e) => this.setState({ description: e.target.value }),
+            onLatency: (e) => this.setState({ latency: e.target.value }),
+            onUcr: (e) => this.setState({ ucr: e.target.value }),
+            add: () => {
+              const onadd = this.props.onadd ?? ((c) => console.info("contract:add", c));
+              const errors = [];
+              const name = this.state.name.trim();
+              const description = this.state.description.trim();
+              const latency_ms = Number(this.state.latency);
+              const ucr = Number(this.state.ucr);
+              if (name === "") {
+                errors.push("Name is required.");
+              }
+              if (description === "") {
+                errors.push("Description is required.");
+              }
+              if (this.state.latency === "" || !isFinite(latency_ms) || latency_ms <= 0) {
+                errors.push("Latency guarantee must be a number greater than 0.");
+              }
+              if (this.state.ucr === "" || !isFinite(ucr) || ucr < 0 || ucr > 1) {
+                errors.push("UCR guarantee must be a number between 0 and 1.");
+              }
+              if (errors.length > 0) {
+                this.setState({ errors: errors });
+                return;
+              }
+              onadd({ name: name, description: description, latency_ms: latency_ms, ucr: ucr });
+              this.setState({ name: "", description: "", latency: "", ucr: "", errors: [] });
+            }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>
