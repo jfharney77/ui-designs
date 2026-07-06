@@ -8,6 +8,7 @@
   <body>
     <x-dc>
       <helmet data-dc-atomics>
+        <script src="./contract-schema.js"></script>
         <style>
           body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
           button,input,select,textarea{font-family:inherit}
@@ -24,7 +25,7 @@
       </helmet>
 
       <div class="fx col gap12" style="max-width:560px" data-screen-label="Contract JSON import">
-        <div class="muted" style="font-size:14px;line-height:1.5">Paste contract JSON below, or choose a .json file. A single contract object or an array of contracts is accepted.</div>
+        <div class="muted" style="font-size:14px;line-height:1.5">Paste contract JSON below, or choose a .json file. A single contract object or an array of contracts is accepted. Files may also use a schema_version wrapper; version 1 is the latest supported.</div>
         <div>
           <button class="btn btnSecondary" onClick="{{ chooseFile }}">Choose file</button>
           <input class="hiddenInput" type="file" accept=".json,application/json" ref="{{ fileRef }}" onChange="{{ onFile }}" />
@@ -57,19 +58,6 @@
           this.state = { text: "", errors: [], successMsg: "" };
           this.fileRef = React.createRef();
         }
-        validateContract(c, i) {
-          const errs = [];
-          const label = "Contract " + (i + 1) + ": ";
-          if (typeof c !== "object" || c === null || Array.isArray(c)) {
-            errs.push(label + "must be a JSON object");
-            return errs;
-          }
-          if (typeof c.name !== "string" || c.name.trim() === "") errs.push(label + "name must be a non-empty string");
-          if (typeof c.description !== "string" || c.description.trim() === "") errs.push(label + "description must be a non-empty string");
-          if (typeof c.latency_ms !== "number" || !isFinite(c.latency_ms) || c.latency_ms <= 0) errs.push(label + "latency_ms must be a number greater than 0");
-          if (typeof c.ucr !== "number" || !isFinite(c.ucr) || c.ucr < 0 || c.ucr > 1) errs.push(label + "ucr must be a number between 0 and 1");
-          return errs;
-        }
         renderVals() {
           const onadd = this.props.onadd ?? ((c) => console.info("contract:add", c));
           return {
@@ -99,19 +87,16 @@
                 this.setState({ errors: ["Invalid JSON: " + ex.message], successMsg: "" });
                 return;
               }
-              const list = Array.isArray(parsed) ? parsed : [parsed];
-              if (list.length === 0) {
-                this.setState({ errors: ["The imported array contains no contracts."], successMsg: "" });
+              const result = window.ContractSchema.parseAny(parsed);
+              if (!result.ok) {
+                this.setState({ errors: result.errors, successMsg: "" });
                 return;
               }
-              let allErrs = [];
-              list.forEach((c, i) => { allErrs = allErrs.concat(this.validateContract(c, i)); });
-              if (allErrs.length > 0) {
-                this.setState({ errors: allErrs, successMsg: "" });
-                return;
-              }
-              list.forEach((c) => onadd({ name: c.name, description: c.description, latency_ms: c.latency_ms, ucr: c.ucr }));
-              this.setState({ text: "", errors: [], successMsg: list.length + (list.length === 1 ? " contract imported." : " contracts imported.") });
+              result.contracts.forEach((c) => onadd(c));
+              const n = result.contracts.length;
+              let msg = n + (n === 1 ? " contract imported." : " contracts imported.");
+              if (result.migrated) msg = n + (n === 1 ? " contract imported (upgraded from schema v" : " contracts imported (upgraded from schema v") + result.fromVersion + ").";
+              this.setState({ text: "", errors: [], successMsg: msg });
             }
           };
         }

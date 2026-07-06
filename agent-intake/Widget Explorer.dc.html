@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet" />
+        <script src="./widget-registry.js"></script>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .pageTitle{font-size:32px;font-weight:300;line-height:1.2}
+          .card{background:#FFFFFF;border:1px solid #D2D2D2;border-radius:4px}
+          .searchBox{width:100%;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:14px 16px;font-size:16px;color:#161616;background:#FFFFFF}
+          .searchBox:focus{outline:none;border-color:#0672CB}
+          .widgetSelect{border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;background:#FFFFFF;min-width:280px}
+          .widgetSelect:focus{outline:none;border-color:#0672CB}
+          .widgetName{font-size:20px;font-weight:400}
+          .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+          .galleryCard{background:#FFFFFF;border:1px solid #D2D2D2;border-radius:4px;padding:16px}
+          .galleryCard:hover{border-color:#0672CB;cursor:pointer}
+          .galleryCard.cardSel{border-color:#0672CB}
+          .cardName{font-size:15px;font-weight:700}
+          .secTitle{font-size:16px;font-weight:700}
+          .propName{font-size:14px;font-weight:700;min-width:110px}
+          .propsArea{width:100%;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;background:#FFFFFF;resize:vertical}
+          .propsArea:focus{outline:none;border-color:#0672CB}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer}
+          .btnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB}
+          .btnPrimary:hover{background:#0059A8;border-color:#0059A8}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB}
+          .btnSecondary:hover{background:#EBF5FC}
+          .err{color:#CE1126;font-size:14px}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="min-height:100vh" data-screen-label="Widget Explorer">
+
+        <div style="background:#FFFFFF;border-bottom:1px solid #D2D2D2">
+          <div class="fx ac jb" style="width:min(1180px,94vw);margin:0 auto;height:56px">
+            <div class="fx ac" style="gap:36px">
+              <img src="./delllogo.png" alt="Dell Technologies" style="height:28px;width:auto;display:block" />
+              <div class="fx ac" style="gap:24px;font-size:14px;color:#161616">
+                <span>Products</span>
+                <span>Solutions</span>
+                <span>Services</span>
+                <span style="color:#0672CB;font-weight:700">Support</span>
+              </div>
+            </div>
+            <div class="muted" style="font-size:14px">Sign In</div>
+          </div>
+        </div>
+
+        <div class="fx col" style="gap:24px;width:min(960px,92vw);margin:0 auto;padding:48px 0 80px">
+          <div class="pageTitle">Widget Explorer</div>
+
+          <div class="fx col gap8">
+            <input class="searchBox" type="text" placeholder="Search widgets or describe what you need" value="{{ query }}" onChange="{{ setQuery }}" onKeyDown="{{ searchKey }}" />
+            <sc-if value="{{ hasSuggestion }}" hint-placeholder-val="{{ false }}">
+              <div class="muted" style="font-size:14px;max-width:64ch;line-height:1.5">{{ suggestion }}</div>
+            </sc-if>
+          </div>
+
+          <div class="fx col gap12">
+            <select class="widgetSelect" value="{{ selected }}" onChange="{{ selectWidget }}">
+              <option value="">Select a widget</option>
+              <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+                <option value="{{ o.value }}">{{ o.label }}</option>
+              </sc-for>
+            </select>
+            <sc-if value="{{ noMatches }}" hint-placeholder-val="{{ false }}">
+              <div class="muted" style="font-size:14px">No widgets match.</div>
+            </sc-if>
+          </div>
+
+          <div class="gallery">
+            <sc-for list="{{ cards }}" as="c" hint-placeholder-count="6">
+              <div class="{{ c.cls }}" onClick="{{ c.pick }}">
+                <div class="fx col gap4">
+                  <div class="cardName">{{ c.label }}</div>
+                  <div class="muted" style="font-size:14px;line-height:1.5">{{ c.desc }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ false }}">
+            <div class="fx col gap16" style="margin-top:8px">
+              <div class="widgetName">{{ selectedLabel }}</div>
+
+              <div class="card" style="padding:32px">
+                <sc-if value="{{ showContractManualEntry }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="ContractManualEntry" onadd="{{ logAdd }}" initial="{{ pgInitial }}" onsave="{{ logSave }}" oncancel="{{ logCancel }}" resetkey="{{ pgResetkey }}" hint-size="100%,560px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showContractJsonImport }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="ContractJsonImport" onadd="{{ logAdd }}" hint-size="100%,460px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showContractCsvImport }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="ContractCsvImport" onadd="{{ logAdd }}" hint-size="100%,460px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showContractExport }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="ContractExport" contracts="{{ pgContracts }}" filename="{{ pgFilename }}" hint-size="100%,220px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showChatAssistant }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="ChatAssistant" onaccept="{{ logAccept }}" hint-size="100%,480px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showCommentsPanel }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="CommentsPanel" label="{{ pgLabel }}" comments="{{ pgComments }}" onadd="{{ logAdd }}" hint-size="100%,420px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showIdeationCanvas }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="IdeationCanvas" value="{{ pgValue }}" onchange="{{ logChange }}" hint-size="100%,480px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showStakeholderMatrix }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="StakeholderMatrix" value="{{ pgValue }}" onchange="{{ logChange }}" hint-size="100%,640px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showExecSignoff }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="ExecSignoff" value="{{ pgValue }}" onchange="{{ logChange }}" hint-size="100%,560px"></dc-import>
+                </sc-if>
+                <sc-if value="{{ showPathDecision }}" hint-placeholder-val="{{ false }}">
+                  <dc-import name="PathDecision" value="{{ pgValue }}" onchange="{{ logChange }}" hint-size="100%,560px"></dc-import>
+                </sc-if>
+              </div>
+
+              <div class="fx col gap8">
+                <div class="secTitle">Usage</div>
+                <div class="muted" style="font-size:14px;max-width:72ch;line-height:1.55">{{ docsUsage }}</div>
+                <div class="fx col gap8" style="margin-top:8px">
+                  <sc-for list="{{ docsProps }}" as="p" hint-placeholder-count="3">
+                    <div class="fx" style="gap:16px;align-items:baseline">
+                      <div class="propName">{{ p.name }}</div>
+                      <div class="muted" style="font-size:14px;min-width:70px">{{ p.type }}</div>
+                      <div class="muted" style="font-size:14px;line-height:1.5">{{ p.desc }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div class="fx col gap8">
+                <div class="secTitle">Props</div>
+                <div class="muted" style="font-size:14px;max-width:72ch">JSON values passed to the widget on Apply. Function props stay page-provided and log to the console.</div>
+                <textarea class="propsArea" rows="8" value="{{ propsText }}" onChange="{{ setPropsText }}"></textarea>
+                <sc-if value="{{ hasPlayError }}" hint-placeholder-val="{{ false }}">
+                  <div class="err">{{ playError }}</div>
+                </sc-if>
+                <div class="fx ac gap12">
+                  <button class="btn btnPrimary" onClick="{{ applyProps }}">Apply</button>
+                  <button class="btn btnSecondary" onClick="{{ resetProps }}">Reset</button>
+                </div>
+              </div>
+
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = {
+            selected: "",
+            query: "",
+            suggestion: "",
+            propsText: "{}",
+            playProps: {},
+            playError: "",
+            remounting: false
+          };
+          this.registry = window.WidgetRegistry || [];
+          this.chatAbort = null;
+        }
+        askAssistant(text) {
+          if (this.chatAbort) { this.chatAbort.abort(); }
+          const ctrl = new AbortController();
+          this.chatAbort = ctrl;
+          const timer = setTimeout(() => ctrl.abort(), 4000);
+          fetch("http://localhost:8600/api/ai/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: [{ role: "user", content: text }], intake_context: {} }),
+            signal: ctrl.signal
+          }).then((r) => r.ok ? r.json() : null).then((data) => {
+            clearTimeout(timer);
+            if (data && typeof data.reply === "string" && data.reply) {
+              this.setState({ suggestion: data.reply });
+            }
+          }).catch(() => { clearTimeout(timer); });
+        }
+        renderVals() {
+          const q = this.state.query.trim().toLowerCase();
+          const filtered = this.registry.filter((w) =>
+            w.label.toLowerCase().indexOf(q) !== -1 || w.desc.toLowerCase().indexOf(q) !== -1
+          );
+          const sel = this.state.selected;
+          const entry = this.registry.find((w) => w.id === sel) || null;
+          const mounted = sel !== "" && !this.state.remounting;
+          const pg = this.state.playProps || {};
+          const flags = {};
+          this.registry.forEach((w) => { flags["show" + w.id] = mounted && sel === w.id; });
+          return Object.assign(flags, {
+            query: this.state.query,
+            suggestion: this.state.suggestion,
+            hasSuggestion: this.state.suggestion !== "",
+            selected: sel,
+            options: filtered.map((w) => ({ value: w.id, label: w.label })),
+            noMatches: filtered.length === 0,
+            cards: filtered.map((w) => ({
+              label: w.label,
+              desc: w.desc,
+              cls: "galleryCard" + (w.id === sel ? " cardSel" : ""),
+              pick: () => this.setState({ selected: w.id, playError: "" })
+            })),
+            hasSelection: sel !== "",
+            selectedLabel: entry ? entry.label : "",
+            docsUsage: entry ? entry.usage : "",
+            docsProps: entry ? entry.props : [],
+            propsText: this.state.propsText,
+            playError: this.state.playError,
+            hasPlayError: this.state.playError !== "",
+            pgValue: pg.value,
+            pgLabel: pg.label,
+            pgComments: pg.comments,
+            pgContracts: pg.contracts,
+            pgFilename: pg.filename,
+            pgInitial: pg.initial,
+            pgResetkey: pg.resetkey,
+            setQuery: (e) => {
+              const v = e.target.value;
+              this.setState(v.trim() === "" ? { query: v, suggestion: "" } : { query: v });
+            },
+            searchKey: (e) => {
+              if (e.key === "Enter" && this.state.query.trim() !== "") {
+                this.askAssistant(this.state.query.trim());
+              }
+            },
+            selectWidget: (e) => this.setState({ selected: e.target.value, playError: "" }),
+            setPropsText: (e) => this.setState({ propsText: e.target.value }),
+            applyProps: () => {
+              let parsed;
+              try {
+                parsed = JSON.parse(this.state.propsText);
+              } catch (ex) {
+                this.setState({ playError: "Invalid JSON: " + ex.message });
+                return;
+              }
+              if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+                this.setState({ playError: "Props must be a JSON object." });
+                return;
+              }
+              this.setState({ playProps: parsed, playError: "", remounting: true });
+              setTimeout(() => this.setState({ remounting: false }), 60);
+            },
+            resetProps: () => {
+              this.setState({ propsText: "{}", playProps: {}, playError: "", remounting: true });
+              setTimeout(() => this.setState({ remounting: false }), 60);
+            },
+            logAdd: (x) => console.info("widget:add", x),
+            logChange: (x) => console.info("widget:change", x),
+            logSave: (x) => console.info("widget:save", x),
+            logCancel: () => console.info("widget:cancel"),
+            logAccept: (x) => console.info("widget:accept", x)
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

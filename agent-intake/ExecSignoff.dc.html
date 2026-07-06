@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .lbl{font-size:14px;color:#161616;display:block;margin-bottom:6px}
+          .inp{width:100%;max-width:560px;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;background:#FFFFFF}
+          .inp:focus{outline:none;border-color:#0672CB}
+          .row{border:1px solid #D2D2D2;border-radius:2px;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+          .who{font-size:15px;font-weight:700}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer}
+          .btnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB}
+          .btnPrimary:hover{background:#0059A8;border-color:#0059A8}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB}
+          .btnSecondary:hover{background:#EBF5FC}
+          .btnSmall{font-size:13px;padding:8px 16px}
+          .err{color:#CE1126;font-size:14px}
+          .chkRow{display:flex;align-items:center;gap:8px;font-size:14px;color:#161616}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="gap:28px;max-width:640px" data-screen-label="Exec Sign-off">
+
+        <div class="fx col gap12">
+          <div style="font-size:16px;font-weight:700">Approvals recorded</div>
+          <sc-if value="{{ noApprovals }}" hint-placeholder-val="{{ true }}">
+            <div class="muted" style="font-size:14px">No decisions recorded yet. At least one approval with no rejections is required.</div>
+          </sc-if>
+          <sc-for list="{{ approvalRows }}" as="a" hint-placeholder-count="2">
+            <div class="row">
+              <div class="fx col gap4" style="min-width:0">
+                <div class="who">{{ a.who }}</div>
+                <div class="muted" style="font-size:14px">{{ a.decisionLine }}</div>
+                <sc-if value="{{ a.hasComment }}" hint-placeholder-val="{{ false }}">
+                  <div class="muted" style="font-size:14px;line-height:1.5">{{ a.comment }}</div>
+                </sc-if>
+                <sc-if value="{{ a.isDelegated }}" hint-placeholder-val="{{ false }}">
+                  <div class="muted" style="font-size:14px">{{ a.delegationLine }}</div>
+                </sc-if>
+              </div>
+              <button class="btn btnSecondary btnSmall" onClick="{{ a.remove }}">Remove</button>
+            </div>
+          </sc-for>
+        </div>
+
+        <div class="fx col gap16">
+          <div>
+            <label class="lbl">Approver</label>
+            <input class="inp" value="{{ approver }}" onChange="{{ setApprover }}" />
+          </div>
+          <div>
+            <label class="lbl">Title</label>
+            <input class="inp" value="{{ title }}" onChange="{{ setTitle }}" />
+          </div>
+          <div>
+            <label class="lbl">Decision</label>
+            <select class="inp" style="max-width:280px" value="{{ decision }}" onChange="{{ setDecision }}">
+              <option value="">Select a decision</option>
+              <option value="approve">Approve</option>
+              <option value="reject">Reject</option>
+              <option value="needs-changes">Needs changes</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Comment</label>
+            <textarea class="inp" rows="3" value="{{ comment }}" onChange="{{ setComment }}"></textarea>
+            <div class="muted" style="font-size:13px;margin-top:4px">Required when the decision is Reject or Needs changes.</div>
+          </div>
+          <label class="chkRow">
+            <input type="checkbox" checked="{{ delegated }}" onChange="{{ toggleDelegated }}" />
+            <span>Recorded by a delegate</span>
+          </label>
+          <sc-if value="{{ delegated }}" hint-placeholder-val="{{ false }}">
+            <div class="fx col gap16">
+              <div>
+                <label class="lbl">Delegate name</label>
+                <input class="inp" value="{{ decidedBy }}" onChange="{{ setDecidedBy }}" />
+              </div>
+              <div>
+                <label class="lbl">Delegation reason</label>
+                <input class="inp" value="{{ delegationReason }}" onChange="{{ setDelegationReason }}" />
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasErrors }}" hint-placeholder-val="{{ false }}">
+            <div class="fx col gap4">
+              <sc-for list="{{ errors }}" as="e" hint-placeholder-count="1">
+                <div class="err">{{ e }}</div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div>
+            <button class="btn btnPrimary" onClick="{{ record }}">Record decision</button>
+          </div>
+        </div>
+
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          const v = (props && props.value) || {};
+          this.state = {
+            approvals: Array.isArray(v.approvals) ? v.approvals : [],
+            approver: "", title: "", decision: "", comment: "",
+            delegated: false, decidedBy: "", delegationReason: "",
+            errors: []
+          };
+        }
+        emit(approvals) {
+          const onchange = this.props.onchange ?? ((s) => console.info("signoff:change", s));
+          const approved = approvals.some((a) => a.decision === "approve") && !approvals.some((a) => a.decision === "reject");
+          onchange({ approvals: approvals, approved: approved });
+        }
+        renderVals() {
+          const st = this.state;
+          const decisionWords = { "approve": "Approved", "reject": "Rejected", "needs-changes": "Needs changes" };
+          const approvalRows = st.approvals.map((a, i) => ({
+            who: a.approver + " — " + a.title,
+            decisionLine: decisionWords[a.decision] + " on " + new Date(a.decided_at).toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+            hasComment: !!a.comment,
+            comment: a.comment || "",
+            isDelegated: !!a.delegated,
+            delegationLine: a.delegated ? "Recorded by " + a.decided_by + " on behalf of " + a.approver + " — " + a.delegation_reason : "",
+            remove: () => {
+              const next = this.state.approvals.filter((x, j) => j !== i);
+              this.setState({ approvals: next });
+              this.emit(next);
+            }
+          }));
+          return {
+            approvalRows: approvalRows,
+            noApprovals: st.approvals.length === 0,
+            approver: st.approver, title: st.title, decision: st.decision, comment: st.comment,
+            delegated: st.delegated, decidedBy: st.decidedBy, delegationReason: st.delegationReason,
+            errors: st.errors, hasErrors: st.errors.length > 0,
+            setApprover: (e) => this.setState({ approver: e.target.value }),
+            setTitle: (e) => this.setState({ title: e.target.value }),
+            setDecision: (e) => this.setState({ decision: e.target.value }),
+            setComment: (e) => this.setState({ comment: e.target.value }),
+            setDecidedBy: (e) => this.setState({ decidedBy: e.target.value }),
+            setDelegationReason: (e) => this.setState({ delegationReason: e.target.value }),
+            toggleDelegated: (e) => {
+              const on = e.target.checked;
+              this.setState(on ? { delegated: true } : { delegated: false, decidedBy: "", delegationReason: "" });
+            },
+            record: () => {
+              const errors = [];
+              const approver = st.approver.trim();
+              const title = st.title.trim();
+              const comment = st.comment.trim();
+              const decidedBy = st.decidedBy.trim();
+              const reason = st.delegationReason.trim();
+              if (!approver) { errors.push("Approver is required."); }
+              if (!title) { errors.push("Title is required."); }
+              if (!st.decision) { errors.push("A decision is required."); }
+              if ((st.decision === "reject" || st.decision === "needs-changes") && !comment) { errors.push("A comment is required when the decision is Reject or Needs changes."); }
+              if (st.delegated && !decidedBy) { errors.push("Delegate name is required when recording as a delegate."); }
+              if (st.delegated && !reason) { errors.push("Delegation reason is required when recording as a delegate."); }
+              if (errors.length > 0) { this.setState({ errors: errors }); return; }
+              const entry = {
+                approver: approver, title: title, decision: st.decision, comment: comment,
+                decided_at: new Date().toISOString(), delegated: st.delegated
+              };
+              if (st.delegated) { entry.decided_by = decidedBy; entry.delegation_reason = reason; }
+              const next = this.state.approvals.concat([entry]);
+              this.setState({ approvals: next, approver: "", title: "", decision: "", comment: "", delegated: false, decidedBy: "", delegationReason: "", errors: [] });
+              this.emit(next);
+            }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

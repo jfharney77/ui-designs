@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <script src="./contract-schema.js"></script>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB}
+          .btnSecondary:hover{background:#EBF5FC}
+          .btnDisabled{background:#FFFFFF;color:#636363;border:1px solid #D2D2D2;cursor:default}
+        </style>
+      </helmet>
+
+      <div class="fx col gap12" style="max-width:560px" data-screen-label="Contract export">
+        <div class="muted" style="font-size:14px;line-height:1.5">{{ countLine }}</div>
+        <div>
+          <sc-if value="{{ canExport }}" hint-placeholder-val="{{ true }}">
+            <button class="btn btnSecondary" onClick="{{ download }}">Download JSON</button>
+          </sc-if>
+          <sc-if value="{{ cannotExport }}" hint-placeholder-val="{{ false }}">
+            <button class="btn btnDisabled" disabled="{{ true }}">Download JSON</button>
+          </sc-if>
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          const sample = [
+            { name: "Order Triage Agent", description: "Routes inbound support requests to the right resolution queue.", latency_ms: 800, ucr: 0.97 },
+            { name: "Invoice Summary Agent", description: "Summarizes invoice disputes for human review.", latency_ms: 1500, ucr: 0.92 }
+          ];
+          const contracts = Array.isArray(this.props.contracts) ? this.props.contracts : sample;
+          const n = contracts.length;
+          const countLine = n === 0
+            ? "No contracts defined yet. Add at least one contract to enable export."
+            : n + (n === 1 ? " contract" : " contracts") + " ready to export.";
+          return {
+            countLine: countLine,
+            canExport: n > 0,
+            cannotExport: n === 0,
+            download: () => {
+              const version = window.ContractSchema ? window.ContractSchema.CURRENT_VERSION : 1;
+              const payload = { schema_version: version, contracts: contracts };
+              const date = new Date().toISOString().slice(0, 10);
+              const filename = this.props.filename ?? ("agent-contracts-" + date + ".json");
+              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>
