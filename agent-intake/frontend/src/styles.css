@@ -1,0 +1,430 @@
+/* Dell Support look-and-feel — tokens lifted directly from the design handoff. */
+:root {
+  --dell-blue: #0672cb;
+  --dell-blue-hover: #0059a8;
+  --blue-tint: #ebf5fc;
+  --ink: #161616;
+  --muted: #636363;
+  --border: #d2d2d2;
+  --surface: #ffffff;
+  --page-bg: #f5f6f7;
+  --error: #ce1126;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Layout helpers (mirrors the prototype's fx/col utility classes) */
+.fx {
+  display: flex;
+}
+.col {
+  flex-direction: column;
+}
+.ac {
+  align-items: center;
+}
+.jb {
+  justify-content: space-between;
+}
+.gap4 {
+  gap: 4px;
+}
+.gap8 {
+  gap: 8px;
+}
+.gap12 {
+  gap: 12px;
+}
+.gap16 {
+  gap: 16px;
+}
+.gap32 {
+  gap: 32px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.pageBg {
+  min-height: 100vh;
+  background: var(--page-bg);
+}
+
+.pageTitle {
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+/* Step tracker */
+.stepRow {
+  gap: 8px;
+}
+.stepBox {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: center;
+}
+.stepBoxActive {
+  border: 1px solid var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.stepBoxDone {
+  border: 1px solid var(--dell-blue);
+  background: var(--blue-tint);
+  color: var(--dell-blue);
+  font-weight: 400;
+}
+.check {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Cards */
+.card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.wzCard {
+  padding: 40px;
+}
+.stepTitle {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+/* Contract rows */
+.contractBox {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.contractName {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Mode tabs */
+.modeBtn {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.modeBtnActive {
+  border: 1px solid var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+
+/* Buttons */
+.wzBtn {
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 2px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.wzBtnSmall {
+  font-size: 13px;
+  padding: 8px 16px;
+}
+.wzBtnPrimary {
+  background: var(--dell-blue);
+  color: #ffffff;
+  border: 1px solid var(--dell-blue);
+}
+.wzBtnPrimary:hover {
+  background: var(--dell-blue-hover);
+  border-color: var(--dell-blue-hover);
+}
+.wzBtnSecondary {
+  background: #ffffff;
+  color: var(--dell-blue);
+  border: 1px solid var(--dell-blue);
+}
+.wzBtnSecondary:hover {
+  background: var(--blue-tint);
+}
+.wzBtnDisabled {
+  background: #ffffff;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  cursor: default;
+}
+
+.err {
+  color: var(--error);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.doneMark {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--dell-blue);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+/* Field controls */
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.lbl {
+  font-size: 14px;
+  color: var(--ink);
+}
+.help {
+  font-size: 14px;
+  color: var(--muted);
+}
+.helper {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sel {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  max-width: 420px;
+}
+.field {
+  width: 100%;
+  max-width: 640px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  background: #ffffff;
+  resize: vertical;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--dell-blue);
+}
+.inp {
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  background: #ffffff;
+}
+.inp:focus {
+  outline: none;
+  border-color: var(--dell-blue);
+}
+
+/* Summary rows */
+.sumLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sumValue {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Section heading */
+.sectionHeading {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Roster / approval rows (child components) */
+.row {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 640px;
+}
+.rowName {
+  font-size: 15px;
+  font-weight: 700;
+}
+.who {
+  font-size: 15px;
+  font-weight: 700;
+}
+.chkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* Path decision grid */
+.grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 0.6fr;
+  gap: 12px;
+  align-items: center;
+  max-width: 640px;
+}
+.hdr {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.pathLbl {
+  font-size: 14px;
+  color: var(--ink);
+}
+.cell {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--ink);
+  background: #ffffff;
+}
+.cell:focus {
+  outline: none;
+  border-color: var(--dell-blue);
+}
+.total {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* JSON/CSV import boxes */
+.codeBox {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  resize: vertical;
+}
+.codeBox:focus {
+  outline: none;
+  border-color: var(--dell-blue);
+}
+.hiddenInput {
+  display: none;
+}
+
+.navLinks {
+  display: flex;
+}
+
+/* Responsive: single breakpoint at 760px */
+@media (max-width: 760px) {
+  .stepRow {
+    flex-wrap: wrap;
+  }
+  .stepBox {
+    flex: 1 1 45%;
+    min-width: 45%;
+  }
+  .wzCard {
+    padding: 20px;
+  }
+  .wzFooter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .wzFooter .wzBtn {
+    width: 100%;
+  }
+  .navLinks {
+    display: none;
+  }
+  .pageTitle {
+    font-size: 30px;
+  }
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+  .pageBg {
+    background: #ffffff !important;
+  }
+  .contentCol {
+    width: 100% !important;
+    padding: 16px 0 !important;
+  }
+  .card {
+    border: none !important;
+  }
+  .wzCard {
+    padding: 0 !important;
+  }
+  .wzBtn,
+  .modeBtn {
+    display: none !important;
+  }
+  body {
+    color: #000000;
+  }
+}

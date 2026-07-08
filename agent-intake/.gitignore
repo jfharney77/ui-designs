@@ -1,0 +1,15 @@
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/data/
+*.pyc
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Runtime
+logs/
+
+# Source handoff archive (unpacked reference material)
+_source/
