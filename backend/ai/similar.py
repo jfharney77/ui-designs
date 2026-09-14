@@ -1,13 +1,13 @@
-"""Local TF-IDF similarity over intakes persisted by the core backend
-(GET http://localhost:8500/api/intakes). No external embedding API."""
+"""Local TF-IDF similarity over intakes persisted by this service's SQLite
+store (read in-process). No external embedding API."""
 
-import json
 import math
 import re
-import urllib.request
 from collections import Counter
 
-CORE_BACKEND_URL = "http://localhost:8500/api/intakes"
+import db
+
+CORPUS_LIMIT = 500
 
 
 def _tokenize(text: str) -> list[str]:
@@ -16,6 +16,8 @@ def _tokenize(text: str) -> list[str]:
 
 def _doc_text(intake: dict) -> str:
     parts = [str(intake.get(k) or "") for k in ("ideate", "assess", "title")]
+    ideation = intake.get("ideation") if isinstance(intake.get("ideation"), dict) else {}
+    parts += [str(ideation.get(k) or "") for k in ("problem_statement", "opportunity", "agent_rationale")]
     for c in intake.get("contracts") or []:
         if isinstance(c, dict):
             parts.append(str(c.get("name") or ""))
@@ -33,13 +35,9 @@ def _title(intake: dict) -> str:
 
 def fetch_corpus() -> list[dict]:
     try:
-        with urllib.request.urlopen(CORE_BACKEND_URL, timeout=1.5) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except Exception:
+        return db.list_intakes(limit=CORPUS_LIMIT)
+    except Exception:  # noqa: BLE001 - search degrades to no matches
         return []
-    if isinstance(data, dict):
-        data = data.get("intakes") or data.get("items") or []
-    return [d for d in data if isinstance(d, dict)]
 
 
 def search(text: str, top_k: int = 5) -> list[dict]:

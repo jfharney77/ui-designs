@@ -1,12 +1,17 @@
 # Agent Intake Service
 
-FastAPI + SQLite backend for the Agent Intake wizard. Implements six specs from
-`../recommendations/`: intake-backend-api, auth-and-roles, intake-status-workflow,
-submission-notifications, intake-pdf-export (server print view), scheduled-reminders.
+FastAPI + SQLite backend for the Agent Intake wizard, and the app's only backend.
+Implements six specs from `../recommendations/`: intake-backend-api, auth-and-roles,
+intake-status-workflow, submission-notifications, intake-pdf-export (server print
+view), scheduled-reminders. It also serves the AI routes under `/api/ai/*`
+(`ai/`, see [AI.md](AI.md)), which used to be the separate `ai-backend` on port 8600.
 
 ## Run
 
     ./run.sh          # creates .venv, installs deps, serves on http://localhost:8500
+
+Or `../agent-intake/start_all.sh` to start this service together with the React
+wizard.
 
 The database is `backend/intakes.db` (override with `INTAKE_DB`).
 
@@ -35,11 +40,12 @@ Passwords are salted-sha256 for dev convenience — swap for bcrypt before real 
 | GET | /api/auth/me | token (or dev) | current identity |
 | GET | /api/intakes | none | list, newest first; limit/offset; `include_archived=true` to opt in |
 | GET | /api/intakes/{id} | none | full record incl. contracts + audit events |
-| POST | /api/intakes | write | accepts the `intake:submitted` payload (+ optional title); validates contracts; enqueues notifications |
+| POST | /api/intakes | write | accepts the wizard's `intake:submitted` payload (+ optional title); validates contracts; stores every section (ideation, stakeholders, signoff, pathdecision, comments, extra keys) and returns them on read; enqueues notifications |
 | POST | /api/intakes/{id}/status | write, role-gated | {status, comment}; enforces submitted -> in-review/rejected, in-review -> approved/rejected, approved/rejected -> archived (archived: admin only) |
 | GET | /api/intakes/{id}/print | none | self-contained print-ready HTML record |
 | GET/POST/DELETE | /api/notification-targets[/{id}] | admin | manage email/webhook targets (email is a log stub; webhooks HMAC-signed via `X-Intake-Signature`) |
 | POST | /api/notifications/{job_id}/retry | admin | requeue a failed/dead job |
+| GET/POST | /api/ai/* | none | chat, contract suggestion, similar search, risk, path recommendation — see [AI.md](AI.md) |
 
 Every status change, reminder, and creation appends an audit event
 `{at, actor, action, detail}` returned by the detail endpoint.

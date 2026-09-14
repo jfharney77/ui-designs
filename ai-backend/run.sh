@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")"
-if [ ! -d .venv ]; then
-  python3 -m venv .venv
-  .venv/bin/pip install -q -r requirements.txt
-fi
-exec .venv/bin/uvicorn main:app --host 127.0.0.1 --port 8600
+# ai-backend was merged into backend/ (routes under /api/ai/* on port 8500).
+echo "ai-backend no longer runs on its own: its endpoints are served by backend/ on port 8500." >&2
+echo "Start it with: backend/run.sh   (or agent-intake/start_all.sh)" >&2
+exit 1

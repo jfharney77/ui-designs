@@ -1,12 +1,23 @@
 """Intake service: persistence, auth/roles, status workflow, notifications,
-print export, and scheduled reminders for the Agent Intake wizard.
+print export, scheduled reminders, and AI assistance (/api/ai/*) for the
+Agent Intake wizard. This is the app's only backend.
 
 Run: ./run.sh (uvicorn on port 8500). See README.md for the endpoint table."""
 import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
-from typing import Optional
+from pathlib import Path
+from typing import Any, Optional
+
+try:
+    from dotenv import load_dotenv
+    _here = Path(__file__).resolve().parent
+    load_dotenv(_here / ".env")
+    # Pre-merge location of the AI provider config; read if still present.
+    load_dotenv(_here.parent / "ai-backend" / ".env")
+except ImportError:  # python-dotenv is optional; env vars still work
+    pass
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,6 +28,7 @@ import auth
 import db
 import notify
 import reminders
+from ai.routes import router as ai_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 log = logging.getLogger("intake.api")
@@ -46,10 +58,20 @@ class Contract(BaseModel):
 
 
 class IntakeIn(BaseModel):
+    """The wizard's `intake:submitted` payload. Extra keys are kept, not rejected."""
+
+    model_config = {"extra": "allow"}
+
     completedAt: Optional[str] = None
     steps: list[str] = []
     contracts: list[Contract] = []
     title: Optional[str] = None
+    intake_type: Optional[str] = None
+    ideation: Optional[dict[str, Any]] = None
+    stakeholders: Optional[dict[str, Any]] = None
+    signoff: Optional[dict[str, Any]] = None
+    pathdecision: Optional[dict[str, Any]] = None
+    comments: dict[str, Any] = {}
 
 
 class LoginIn(BaseModel):
@@ -93,10 +115,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Agent Intake Service", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"http://localhost(:\d+)?",
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(ai_router)
 
 
 @app.get("/api/health")

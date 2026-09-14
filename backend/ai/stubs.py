@@ -3,7 +3,7 @@
 
 import re
 
-from schemas import ChatResponse, Contract, PathResponse, RiskFlag, RiskResponse, StepDraft, SuggestResponse
+from .schemas import ChatResponse, Contract, PathResponse, RiskFlag, RiskResponse, StepDraft, SuggestResponse
 
 INTERVIEW_QUESTIONS = [
     "What problem does this agent solve, and for whom?",

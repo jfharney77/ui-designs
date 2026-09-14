@@ -14,7 +14,7 @@ OLLAMA_TIMEOUT_SECONDS (default 120). Reachability is probed via
 GET /api/version and cached for 60s so an offline machine never stalls.
 
 Any provider failure falls back to the deterministic stubs (handled in
-main.py), so the service always runs without a key or network."""
+routes.py), so the service always runs without a key or network."""
 
 import json
 import os

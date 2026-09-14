@@ -1,52 +1,35 @@
-"""AI service for the Agent Intake wizard.
+"""AI routes for the Agent Intake service, mounted at /api/ai/* on port 8500.
 
-Implements five recommendations/ specs as one FastAPI app on port 8600:
-chat assistant, contract autogeneration, similar-intake search,
-risk scoring, and path recommendation. Works fully offline via
-deterministic stubs; with ANTHROPIC_API_KEY or a reachable Ollama
-server (OLLAMA_BASE_URL) it upgrades to real model calls — see
-llm.py for the AI_PROVIDER selection rules. Responses carry
-source: "stub" | "model"."""
+Implements five recommendations/ specs: chat assistant, contract
+autogeneration, similar-intake search, risk scoring, and path
+recommendation. Works fully offline via deterministic stubs; with
+ANTHROPIC_API_KEY or a reachable Ollama server (OLLAMA_BASE_URL) it
+upgrades to real model calls — see llm.py for the AI_PROVIDER selection
+rules. Responses carry source: "stub" | "model".
+
+Formerly the standalone ai-backend service on port 8600."""
 
 import logging
-from pathlib import Path
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv(Path(__file__).resolve().parent / ".env")
-except ImportError:  # python-dotenv is optional; env vars still work
-    pass
+from fastapi import APIRouter
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from . import llm, similar, stubs
+from .schemas import (ChatRequest, ChatResponse, PathRequest, PathResponse,
+                      RiskFlag, RiskRequest, RiskResponse, SimilarMatch,
+                      SimilarRequest, SimilarResponse, StepDraft,
+                      SuggestRequest, SuggestResponse, validate_contract)
 
-import llm
-import similar
-import stubs
-from schemas import (ChatRequest, ChatResponse, PathRequest, PathResponse,
-                     RiskFlag, RiskRequest, RiskResponse, SimilarMatch,
-                     SimilarRequest, SimilarResponse, StepDraft,
-                     SuggestRequest, SuggestResponse, validate_contract)
+log = logging.getLogger("intake.ai")
 
-log = logging.getLogger("ai-backend")
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-
-app = FastAPI(title="Agent Intake AI service")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+router = APIRouter()
 
 
-@app.get("/api/ai/health")
+@router.get("/api/ai/health")
 def health():
     return {"status": "ok", "model_available": llm.available(), "provider": llm.provider()}
 
 
-@app.post("/api/ai/chat", response_model=ChatResponse)
+@router.post("/api/ai/chat", response_model=ChatResponse)
 def chat(req: ChatRequest):
     if llm.available():
         try:
@@ -59,7 +42,7 @@ def chat(req: ChatRequest):
     return stubs.chat(req.messages, req.intake_context)
 
 
-@app.post("/api/ai/contracts/suggest", response_model=SuggestResponse)
+@router.post("/api/ai/contracts/suggest", response_model=SuggestResponse)
 def suggest(req: SuggestRequest):
     if llm.available():
         try:
@@ -75,13 +58,13 @@ def suggest(req: SuggestRequest):
     return stubs.suggest_contracts(req.description)
 
 
-@app.post("/api/ai/similar", response_model=SimilarResponse)
+@router.post("/api/ai/similar", response_model=SimilarResponse)
 def similar_search(req: SimilarRequest):
     matches = [SimilarMatch(**m) for m in similar.search(req.text)]
     return SimilarResponse(matches=matches, source="stub")
 
 
-@app.post("/api/ai/risk", response_model=RiskResponse)
+@router.post("/api/ai/risk", response_model=RiskResponse)
 def risk(req: RiskRequest):
     result = stubs.risk_rules(req.intake)
     if llm.available():
@@ -101,7 +84,7 @@ def risk(req: RiskRequest):
     return result
 
 
-@app.post("/api/ai/path", response_model=PathResponse)
+@router.post("/api/ai/path", response_model=PathResponse)
 def path(req: PathRequest):
     if llm.available():
         try:

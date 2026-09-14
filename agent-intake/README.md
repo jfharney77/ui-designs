@@ -7,7 +7,8 @@ This directory holds both the **working application** and the original **design
 references** it was built from.
 
 - **Frontend** — React + Vite (`frontend/`)
-- **Backend** — Python + FastAPI (`backend/`)
+- **Backend** — Python + FastAPI + SQLite, the repo-root `../backend/` (port 8500).
+  The JSON-file service in `agent-intake/backend/` is superseded and unused.
 - **Design references** — the original `.dc.html` prototypes, portable JS, Dell site
   screenshots, and the `new-widget.py` scaffold (`design_reference/`). These are the
   spec the app was recreated from; they are not part of the running app.
@@ -32,20 +33,13 @@ On submit the wizard emits an `intake:submitted` event and POSTs the payload to
 
 Or individually: `./start_backend.sh`, `./start_frontend.sh`.
 
-First run creates a Python virtualenv (`backend/.venv`) and installs npm deps.
+First run creates a Python virtualenv (`../backend/.venv`) and installs npm deps.
 Then open http://localhost:5173.
 
 ## API
 
-| Method | Path                  | Purpose                    |
-|--------|-----------------------|----------------------------|
-| GET    | `/api/health`         | Health check               |
-| GET    | `/api/intakes`        | List submitted intakes     |
-| GET    | `/api/intakes/{id}`   | Fetch one intake           |
-| POST   | `/api/intakes`        | Submit an intake           |
-
-Submitted intakes persist to `backend/data/intakes.json`. Interactive docs at
-http://localhost:8500/docs.
+The full endpoint table is in [`../backend/README.md`](../backend/README.md).
+The wizard uses `POST /api/intakes`. Interactive docs at http://localhost:8500/docs.
 
 ## Notes
 

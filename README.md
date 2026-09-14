@@ -9,73 +9,90 @@ idea to a committed delivery path, styled after Dell Technologies Support:
 4. **Spec Design** — one or more agent contracts (name, description, latency_ms, ucr)
 5. **Path Decision** — score build / buy / extend / pilot, pick one, submit
 
-The repo is mid-rebuild: the original static Claude Design prototypes
-(`.dc.html`) are being recreated as a React + Vite app, and the backend surface
-exists in two generations (see Status below).
+## Target
+
+One React frontend and one backend:
+
+- **Frontend:** `agent-intake/frontend/` (React + Vite, port 5173). The
+  `.dc.html` files in `agent-intake/design_reference/` are the spec it was built
+  from. They are not an app.
+- **Backend:** `backend/` (FastAPI + SQLite, port 8500). It absorbed the other
+  two services: the wizard's JSON-file submission store
+  (`agent-intake/backend/`, also port 8500) and the AI service (`ai-backend/`,
+  port 8600, now `backend/ai/` under `/api/ai/*`).
+
+The superseded directories still exist on disk until their removal is approved.
+See `DEFERRED_ACTIONS.md`. Nothing runs from them.
 
 ## Layout and architecture
 
 ```
 agent-intake/
-  frontend/           React + Vite wizard (port 5173) — the current app
-  backend/            FastAPI submission store, JSON file (port 8500)
+  frontend/           React + Vite wizard (port 5173)
   design_reference/   original .dc.html prototypes + assets (spec, not shipped)
-backend/              FastAPI + SQLite intake service (port 8500) — fuller,
-                      older generation: auth/roles, status workflow, audit log,
-                      notifications, reminders, print view
-ai-backend/           FastAPI AI service (port 8600): chat assistant, contract
-                      autogeneration, similar-intake search, risk scoring,
-                      path recommendation; Ollama/Anthropic with stub fallback
-recommendations/      ~40 one-page feature specs (the roadmap)
+  start_all.sh        starts backend/ (8500) + frontend (5173)
+backend/              FastAPI + SQLite intake service (port 8500): submissions,
+                      auth/roles, status workflow, audit log, notifications,
+                      reminders, print view, and AI routes (ai/, /api/ai/*)
+recommendations/      40 one-page feature specs; ROADMAP.md orders them
 ```
 
 ```
-Vite frontend (5173) ──POST /api/intakes──> agent-intake/backend (8500)
-        │
-        └──/api/ai/*──> ai-backend (8600) ──> Ollama or Anthropic, else stubs
-                              └──GET /api/intakes (8500) for similar-search corpus
+Vite frontend (5173) ──/api/intakes──> backend (8500) ──> SQLite
+                                         └──/api/ai/*──> Ollama or Anthropic, else stubs
 ```
 
-Both `agent-intake/backend/` and `backend/` bind port 8500 — run one at a
-time. The wizard only needs the simple JSON-file one; the SQLite service is
-the richer implementation of the persistence/governance specs and is the
-intended direction for a merged backend.
+## Migration
+
+Where each screen and endpoint came from, and where it lives now.
+
+| Screen / endpoint | Old home | New home | Done |
+|---|---|---|---|
+| Wizard shell, step tracker, gating | `design_reference/Agent Intake.dc.html` | `frontend/src/App.jsx` | yes |
+| Ideation canvas | `design_reference/IdeationCanvas.dc.html` | `frontend/src/components/IdeationCanvas.jsx` | yes |
+| Stakeholder matrix | `design_reference/StakeholderMatrix.dc.html` | `frontend/src/components/StakeholderMatrix.jsx` | yes |
+| Exec sign-off | `design_reference/ExecSignoff.dc.html` | `frontend/src/components/ExecSignoff.jsx` | yes |
+| Path decision | `design_reference/PathDecision.dc.html` | `frontend/src/components/PathDecision.jsx` | yes |
+| Step comments | `design_reference/CommentsPanel.dc.html` | `frontend/src/components/CommentsPanel.jsx` | yes |
+| Contract manual entry | `design_reference/ContractManualEntry.dc.html` | `frontend/src/components/ContractManualEntry.jsx` | yes |
+| Contract JSON import | `design_reference/ContractJsonImport.dc.html` | `frontend/src/components/ContractJsonImport.jsx` | yes |
+| Contract CSV import | `design_reference/ContractCsvImport.dc.html` | `frontend/src/components/ContractCsvImport.jsx` | yes |
+| Contract export | `design_reference/ContractExport.dc.html` | `frontend/src/components/ContractExport.jsx` | yes |
+| Contract schema validation | `design_reference/contract-schema.js` | `frontend/src/lib/contractSchema.js` | yes |
+| Chat assistant panel | `design_reference/ChatAssistant.dc.html` | not built in React | no |
+| Intake dashboard | `design_reference/Intake Dashboard.dc.html` | not built in React | no |
+| Intake analytics | `design_reference/Intake Analytics.dc.html` | not built in React | no |
+| Widget explorer + `new-widget.py` | `design_reference/` | not built in React | no |
+| `GET/POST /api/intakes`, `GET /api/intakes/{id}`, `GET /api/health` | `agent-intake/backend/main.py` (JSON file) | `backend/main.py` (SQLite, full payload kept) | yes |
+| Auth, status workflow, audit, notifications, reminders, print | `backend/` | `backend/` (unchanged) | yes |
+| `/api/ai/chat`, `/contracts/suggest`, `/similar`, `/risk`, `/path`, `/health` | `ai-backend/main.py` (port 8600) | `backend/ai/routes.py` (port 8500) | yes |
+| Similar-search corpus | HTTP `GET :8500/api/intakes` | in-process `db.list_intakes` | yes |
+
+The four "no" rows are screens that were never ported. They are roadmap items
+(`intake-dashboard`, `intake-analytics-charts`, `intake-chat-assistant`,
+`widget-*`), not unfinished migrations, so their prototypes stay in
+`design_reference/` as spec.
 
 ## Run
 
-Wizard app (frontend 5173 + submission backend 8500):
-
 ```bash
 cd agent-intake
-./start_all.sh      # first run creates backend/.venv and installs npm deps
+./start_all.sh      # backend (8500) + frontend (5173); first run creates backend/.venv and installs npm deps
 ./stop_all.sh
 ```
 
-AI service (8600):
-
-```bash
-ai-backend/run.sh
-```
-
-Older SQLite intake service (8500, instead of the wizard backend):
-
-```bash
-backend/run.sh
-```
+Backend alone: `backend/run.sh`.
 
 Original static prototypes: `cd agent-intake/design_reference && python3 -m http.server 8000`
 (the `.dc.html` files need `./support.js` and only work over HTTP, not `file://`).
 
-Each piece runs standalone; every service degrades gracefully when the others
-are down.
-
 ### AI providers
 
-`ai-backend` answers from deterministic stubs by default, so everything works
-offline. To get real model responses, either:
+The `/api/ai/*` routes answer from deterministic stubs by default, so everything
+works offline. To get real model responses, either:
 
-- **Ollama** (workspace convention): set `OLLAMA_BASE_URL` in `ai-backend/.env`
-  (see `.env.example`). On WSL use the Windows-host gateway IP, not localhost:
+- **Ollama** (workspace convention): set `OLLAMA_BASE_URL` in `backend/.env`
+  (see `backend/.env.example`). On WSL use the Windows-host gateway IP, not localhost:
   `ip route show default | awk '{print $3; exit}'`. Default model
   `qwen2.5:latest`, override with `OLLAMA_MODEL`.
 - **Anthropic**: export `ANTHROPIC_API_KEY`.
@@ -91,47 +108,40 @@ Real and working:
 
 - Wizard frontend: all five gated steps, localStorage drafts, JSON/CSV
   contract import with versioned schema validation, submit to port 8500
-- `agent-intake/backend`: submission persistence (JSON file), validation
-- `backend`: SQLite persistence, JWT auth with three seeded roles, status
-  workflow with role gates, audit trail, print view, notification queue with
-  retry/backoff, scheduled reminders (dev-grade: sha256 passwords, DEV_MODE
-  default on)
-- `ai-backend`: all five endpoints, TF-IDF similar-intake search, rule-based
+- `backend`: SQLite persistence of the full wizard payload, JWT auth with three
+  seeded roles, status workflow with role gates, audit trail, print view,
+  notification queue with retry/backoff, scheduled reminders (dev-grade: sha256
+  passwords, DEV_MODE default on)
+- AI routes: all five endpoints, TF-IDF similar-intake search, rule-based
   risk scoring, real LLM calls via Ollama or Anthropic
 
 Stubbed or dev-grade:
 
-- `ai-backend` answers are deterministic stubs whenever no model is reachable
+- AI answers are deterministic stubs whenever no model is reachable
   (chat is a fixed three-question interview; contract suggestion and path
   recommendation are keyword heuristics)
-- similar-intake search indexes the port-8500 corpus only; returns empty when
-  that service is down
+- The React wizard does not call the AI routes yet
 - `backend` email notifications only log; webhooks are real (HMAC-signed)
 - No production auth: DEV_MODE writes act as a built-in admin
 
 ## Tests
 
 ```bash
-pip install -r requirements-dev.txt   # pytest + httpx (+ service deps)
-python3 -m pytest                     # runs all three suites, offline, ~26 tests
+pip install -r requirements-dev.txt   # pytest + httpx (+ backend deps)
+python3 -m pytest                     # backend suite, offline
 ```
 
-Suites live in `ai-backend/tests/`, `backend/tests/`, and
-`agent-intake/backend/tests/` (see `pytest.ini`). They are hermetic: the AI
-suite forces `AI_PROVIDER=stub` and includes stub-fallback tests that simulate
-a failing model; the SQLite suite uses a throwaway `INTAKE_DB`. One optional
+The suite lives in `backend/tests/` (see `pytest.ini`). It is hermetic: it uses
+a throwaway `INTAKE_DB`, forces `AI_PROVIDER=stub` for the AI routes, and
+includes stub-fallback tests that simulate a failing model. One optional
 integration test hits a live Ollama server:
 
 ```bash
-RUN_OLLAMA_TESTS=1 python3 -m pytest ai-backend/tests
+RUN_OLLAMA_TESTS=1 python3 -m pytest backend/tests/test_ai.py
 ```
 
 ## Roadmap
 
-`recommendations/` holds ~40 one-page feature specs, grouped in
-`CLAUDE.md`: wizard step content, contract tooling, persistence/governance,
-reporting and discovery, AI assistance, the widget-explorer platform, and UX
-polish. A fast first pass of many of them exists across the three services;
-the next phase is verification and hardening against each spec, plus merging
-the two port-8500 backends into one. Do not treat the specs as done until the
-end-to-end behavior matches the spec text.
+`recommendations/` holds 40 one-page feature specs. A fast first pass of many
+of them exists in the code; do not treat a spec as done until the end-to-end
+behavior matches its text.

@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
-# Start the FastAPI backend on port 8500.
+# Start the intake service (repo-root backend/) on port 8500.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT/backend"
+SERVICE="$(cd "$ROOT/../backend" && pwd)"
+cd "$SERVICE"
 
-VENV="$ROOT/backend/.venv"
+VENV="$SERVICE/.venv"
 if [ ! -d "$VENV" ]; then
   echo "Creating Python virtualenv..."
   python3 -m venv "$VENV"
   "$VENV/bin/pip" install --upgrade pip >/dev/null
-  "$VENV/bin/pip" install -r requirements.txt
 fi
+# Cheap when already satisfied; picks up deps added since the venv was made.
+"$VENV/bin/pip" install -q -r requirements.txt
 
-mkdir -p "$ROOT/backend/data" "$ROOT/logs"
+mkdir -p "$ROOT/logs"
 
 echo "Starting backend on http://localhost:8500 ..."
 "$VENV/bin/uvicorn" main:app --host 0.0.0.0 --port 8500 --reload \

@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS intakes (
   completed_at TEXT,
   status TEXT NOT NULL DEFAULT 'submitted',
   submitted_by TEXT NOT NULL DEFAULT 'dev',
-  steps TEXT NOT NULL DEFAULT '[]'
+  steps TEXT NOT NULL DEFAULT '[]',
+  payload TEXT NOT NULL DEFAULT '{}'
 );
 CREATE TABLE IF NOT EXISTS contracts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -65,9 +66,24 @@ def connect():
     return conn
 
 
+# Columns added after the first schema shipped: (table, column, DDL).
+MIGRATIONS = [
+    ("intakes", "payload", "ALTER TABLE intakes ADD COLUMN payload TEXT NOT NULL DEFAULT '{}'"),
+]
+
+# Top-level keys of the wizard payload that live in their own columns/tables;
+# everything else (ideation, stakeholders, signoff, pathdecision, comments,
+# intake_type, and any extra keys) is kept verbatim in intakes.payload.
+_COLUMN_KEYS = {"completedAt", "steps", "contracts", "title"}
+
+
 def init_db():
     with connect() as conn:
         conn.executescript(SCHEMA)
+        for table, column, ddl in MIGRATIONS:
+            existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+            if column not in existing:
+                conn.execute(ddl)
 
 
 def create_intake(payload: dict, submitted_by: str) -> dict:
@@ -76,9 +92,11 @@ def create_intake(payload: dict, submitted_by: str) -> dict:
     title = payload.get("title") or (contracts[0]["name"] if contracts else "Untitled intake")
     with connect() as conn:
         conn.execute(
-            "INSERT INTO intakes (id, title, created_at, completed_at, status, submitted_by, steps) VALUES (?,?,?,?,?,?,?)",
+            "INSERT INTO intakes (id, title, created_at, completed_at, status, submitted_by, steps, payload)"
+            " VALUES (?,?,?,?,?,?,?,?)",
             (intake_id, title, now_iso(), payload.get("completedAt"), "submitted",
-             submitted_by, json.dumps(payload.get("steps", []))),
+             submitted_by, json.dumps(payload.get("steps", [])),
+             json.dumps({k: v for k, v in payload.items() if k not in _COLUMN_KEYS})),
         )
         for c in contracts:
             conn.execute(
@@ -96,6 +114,7 @@ def _intake_row_to_dict(conn, row) -> dict:
     contracts = [dict(c) for c in conn.execute(
         "SELECT name, description, latency_ms, ucr FROM contracts WHERE intake_id = ? ORDER BY id", (row["id"],))]
     return {
+        **json.loads(row["payload"] or "{}"),
         "id": row["id"],
         "title": row["title"],
         "submitted_at": row["created_at"],

@@ -1,9 +1,14 @@
-"""Smoke + fallback tests for the AI service (all offline; AI_PROVIDER=stub
+"""Smoke + fallback tests for the /api/ai/* routes (all offline; AI_PROVIDER=stub
 is forced by the client fixture, and fallback tests fake a broken provider)."""
 
 import os
 
 import pytest
+
+
+@pytest.fixture()
+def client(ai_client):
+    return ai_client
 
 
 def test_health(client):
@@ -154,11 +159,10 @@ def test_provider_selection(ai, monkeypatch):
 
 @pytest.mark.skipif(os.environ.get("RUN_OLLAMA_TESTS") != "1",
                     reason="set RUN_OLLAMA_TESTS=1 to hit a live Ollama server")
-def test_live_ollama_path_recommendation(ai, monkeypatch):
+def test_live_ollama_path_recommendation(ai_client, monkeypatch):
     """Integration: requires a reachable Ollama (OLLAMA_BASE_URL) and a pulled model."""
     monkeypatch.setenv("AI_PROVIDER", "ollama")
-    from fastapi.testclient import TestClient
-    client = TestClient(ai.app)
+    client = ai_client
     body = client.post("/api/ai/path", json={"intake": {
         "ideate": "We already run a rules engine and want to add an agent on top of it.",
         "assess": "Existing system, small extension.",
