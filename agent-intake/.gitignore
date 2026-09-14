@@ -11,5 +11,4 @@ frontend/dist/
 # Runtime
 logs/
 
-# Source handoff archive (unpacked reference material)
-_source/
+# Original design handoff (_source/) is tracked: it is the input nothing else can regenerate.

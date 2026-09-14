@@ -3,6 +3,9 @@
 A five-checkpoint, human-in-the-loop wizard that takes an AI-agent proposal from
 raw idea to a committed delivery path, in the Dell Technologies Support look-and-feel.
 
+This is the canonical copy of the app. `/home/john/fable5/intake` duplicates it
+and is due to become a pointer here (see `../DEFERRED_ACTIONS.md`).
+
 This directory holds both the **working application** and the original **design
 references** it was built from.
 
@@ -12,6 +15,8 @@ references** it was built from.
 - **Design references** — the original `.dc.html` prototypes, portable JS, Dell site
   screenshots, and the `new-widget.py` scaffold (`design_reference/`). These are the
   spec the app was recreated from; they are not part of the running app.
+- **Original handoff** — `_source/`: `agent-intake.pptx`, `Agent Intake Process.zip`, and
+  its unpacked contents, carried over from `/home/john/fable5/intake`.
 
 ## The five gated steps
 

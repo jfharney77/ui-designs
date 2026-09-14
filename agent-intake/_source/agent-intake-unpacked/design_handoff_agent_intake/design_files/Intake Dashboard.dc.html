@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet" />
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .gap32{gap:32px}
+          .muted{color:#636363}
+          .pageTitle{font-size:40px;font-weight:300;line-height:1.2}
+          .card{background:#FFFFFF;border:1px solid #D2D2D2;border-radius:4px}
+          .field{border:1px solid #D2D2D2;border-radius:2px;background:#FFFFFF;padding:10px 12px;font-size:14px;color:#161616}
+          .field:focus{outline:none;border-color:#0672CB}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB}
+          .btnSecondary:hover{background:#EBF5FC}
+          .row{border:1px solid #D2D2D2;border-radius:2px;background:#FFFFFF;padding:16px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:24px}
+          .rowSel{border:1px solid #0672CB}
+          .stBlue{color:#0672CB}
+          .stInk{color:#161616}
+          .stMuted{color:#636363}
+          .stRed{color:#CE1126}
+          .contractBox{border:1px solid #D2D2D2;border-radius:2px;padding:16px 20px}
+          .contractName{font-size:15px;font-weight:700}
+          .detailGrid{display:grid;grid-template-columns:1fr;gap:24px}
+          .detailGrid.two{grid-template-columns:1fr 1fr}
+          @media (max-width:800px){.detailGrid.two{grid-template-columns:1fr}}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="min-height:100vh;background:#F5F6F7" data-screen-label="Intake Dashboard">
+
+        <div style="background:#FFFFFF;border-bottom:1px solid #D2D2D2">
+          <div class="fx ac jb" style="width:min(1180px,94vw);margin:0 auto;height:56px">
+            <div class="fx ac" style="gap:36px">
+              <img src="./delllogo.png" alt="Dell Technologies" style="height:28px;width:auto;display:block" />
+              <div class="fx ac" style="gap:24px;font-size:14px;color:#161616">
+                <span>Products</span>
+                <span>Solutions</span>
+                <span>Services</span>
+                <span style="color:#0672CB;font-weight:700">Support</span>
+              </div>
+            </div>
+            <div class="muted" style="font-size:14px">Sign In</div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF">
+          <div class="fx col gap12" style="width:min(960px,92vw);margin:0 auto;padding:48px 0">
+            <div class="pageTitle">Intake Dashboard</div>
+            <div class="muted" style="font-size:16px;max-width:64ch;line-height:1.5">Browse submitted intakes, inspect their contracts and history, and compare records side by side.</div>
+          </div>
+        </div>
+
+        <div class="fx col" style="gap:24px;width:min(960px,92vw);margin:0 auto;padding:32px 0 80px">
+
+          <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
+            <div class="muted" style="font-size:14px">Showing sample data — backend offline.</div>
+          </sc-if>
+
+          <div class="fx ac" style="gap:8px;flex-wrap:wrap">
+            <input class="field" style="flex:1 1 220px" placeholder="Search intakes" value="{{ q }}" onChange="{{ setQ }}" />
+            <select class="field" value="{{ statusFilter }}" onChange="{{ setStatus }}">
+              <option value="">All statuses</option>
+              <option value="submitted">Submitted</option>
+              <option value="in-review">In review</option>
+              <option value="approved">Approved</option>
+              <option value="returned">Returned</option>
+              <option value="archived">Archived</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <input class="field" type="date" value="{{ from }}" onChange="{{ setFrom }}" />
+            <input class="field" type="date" value="{{ to }}" onChange="{{ setTo }}" />
+            <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}">
+              <button class="btn btnSecondary" onClick="{{ clearFilters }}">Clear filters</button>
+            </sc-if>
+          </div>
+
+          <div class="muted" style="font-size:14px">{{ countLine }}</div>
+
+          <sc-if value="{{ noMatches }}" hint-placeholder-val="{{ false }}">
+            <div class="muted" style="font-size:14px">No intakes match.</div>
+          </sc-if>
+
+          <div class="fx col" style="gap:8px">
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+              <div class="{{ r.cls }}" onClick="{{ r.open }}">
+                <div class="fx col gap4">
+                  <div style="font-size:15px;font-weight:700">{{ r.title }}</div>
+                  <div class="muted" style="font-size:14px">{{ r.date }}</div>
+                </div>
+                <div class="{{ r.statusCls }}" style="font-size:14px;font-weight:700">{{ r.status }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ hasDetail }}" hint-placeholder-val="{{ false }}">
+            <div class="card fx col" style="padding:32px;gap:24px">
+              <div class="fx ac jb" style="gap:24px;flex-wrap:wrap">
+                <div style="font-size:20px;font-weight:400">Intake detail</div>
+                <div class="fx ac" style="gap:8px">
+                  <span class="muted" style="font-size:14px">Compare with</span>
+                  <select class="field" value="{{ compareId }}" onChange="{{ setCompare }}">
+                    <option value="">None</option>
+                    <sc-for list="{{ compareOptions }}" as="o" hint-placeholder-count="2">
+                      <option value="{{ o.id }}">{{ o.title }}</option>
+                    </sc-for>
+                  </select>
+                </div>
+              </div>
+              <div class="{{ gridCls }}">
+                <sc-for list="{{ columns }}" as="col" hint-placeholder-count="1">
+                  <div class="fx col" style="gap:16px;min-width:0">
+                    <div class="fx col gap4">
+                      <div style="font-size:18px;font-weight:400">{{ col.title }}</div>
+                      <div class="muted" style="font-size:14px">{{ col.meta }}</div>
+                    </div>
+                    <div class="fx col" style="gap:8px">
+                      <div style="font-size:16px;font-weight:700">Agent contracts</div>
+                      <sc-for list="{{ col.contracts }}" as="c" hint-placeholder-count="2">
+                        <div class="contractBox fx col gap4">
+                          <div class="contractName">{{ c.name }}</div>
+                          <div class="muted" style="font-size:14px;line-height:1.5">{{ c.description }}</div>
+                          <div class="muted" style="font-size:14px">{{ c.meta }}</div>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div class="fx col" style="gap:8px">
+                      <div style="font-size:16px;font-weight:700">Activity</div>
+                      <sc-for list="{{ col.audit }}" as="e" hint-placeholder-count="2">
+                        <div class="fx col" style="gap:2px">
+                          <div class="muted" style="font-size:13px">{{ e.at }}</div>
+                          <div style="font-size:14px">{{ e.line }}</div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = { intakes: [], offline: false, q: "", statusFilter: "", from: "", to: "", selectedId: "", compareId: "" };
+          this.sample = [
+            { id: "i1", title: "Order Triage Agent", submitted_at: "2026-06-02T14:10:00Z", status: "submitted", steps: 5,
+              contracts: [{ name: "Order Triage Agent", description: "Routes inbound support requests to the right resolution queue.", latency_ms: 800, ucr: 0.97 }],
+              audit: [{ at: "2026-06-02T14:10:00Z", actor: "j.harney", action: "submitted", detail: "" }] },
+            { id: "i2", title: "Warranty Lookup Agent", submitted_at: "2026-06-09T09:32:00Z", status: "in-review", steps: 5,
+              contracts: [{ name: "Warranty Lookup", description: "Answers entitlement and warranty questions from service tags.", latency_ms: 400, ucr: 0.95 },
+                          { name: "Entitlement Sync", description: "Keeps warranty records current across systems.", latency_ms: 2000, ucr: 0.9 }],
+              audit: [{ at: "2026-06-09T09:32:00Z", actor: "m.chen", action: "submitted", detail: "" },
+                      { at: "2026-06-10T11:05:00Z", actor: "d.okafor", action: "status_changed", detail: "Moved to in-review." }] },
+            { id: "i3", title: "Driver Update Advisor", submitted_at: "2026-06-14T16:45:00Z", status: "rejected", steps: 5,
+              contracts: [{ name: "Driver Advisor", description: "Recommends driver updates for detected hardware.", latency_ms: 250, ucr: 0.99 }],
+              audit: [{ at: "2026-06-14T16:45:00Z", actor: "s.patel", action: "submitted", detail: "" },
+                      { at: "2026-06-16T10:20:00Z", actor: "d.okafor", action: "returned", detail: "UCR guarantee unrealistic for v1." }] },
+            { id: "i4", title: "Battery Health Monitor", submitted_at: "2026-06-20T08:15:00Z", status: "archived", steps: 5,
+              contracts: [{ name: "Battery Monitor", description: "Flags degrading batteries before failure.", latency_ms: 5000, ucr: 0.92 }],
+              audit: [{ at: "2026-06-20T08:15:00Z", actor: "j.harney", action: "submitted", detail: "" },
+                      { at: "2026-06-28T13:00:00Z", actor: "admin", action: "status_changed", detail: "Archived after pilot decision." }] },
+            { id: "i5", title: "Returns Eligibility Agent", submitted_at: "2026-06-27T12:05:00Z", status: "submitted", steps: 5,
+              contracts: [{ name: "Returns Eligibility", description: "Determines return eligibility from order and policy data.", latency_ms: 600, ucr: 0.96 },
+                          { name: "Label Generator", description: "Creates return shipping labels on approval.", latency_ms: 1500, ucr: 0.93 }],
+              audit: [{ at: "2026-06-27T12:05:00Z", actor: "m.chen", action: "submitted", detail: "" }] },
+            { id: "i6", title: "Fleet Compliance Reporter", submitted_at: "2026-07-01T15:40:00Z", status: "in-review", steps: 5,
+              contracts: [{ name: "Compliance Reporter", description: "Summarizes device compliance posture for IT admins.", latency_ms: 3000, ucr: 0.9 }],
+              audit: [{ at: "2026-07-01T15:40:00Z", actor: "s.patel", action: "submitted", detail: "" },
+                      { at: "2026-07-02T09:10:00Z", actor: "d.okafor", action: "status_changed", detail: "Moved to in-review." }] }
+          ];
+        }
+        componentDidMount() {
+          fetch("http://localhost:8500/api/intakes")
+            .then((r) => { if (!r.ok) throw new Error("bad status"); return r.json(); })
+            .then((data) => this.setState({ intakes: data, offline: false }))
+            .catch(() => this.setState({ intakes: this.sample, offline: true }));
+        }
+        fmt(iso) {
+          if (!iso) return "";
+          const d = new Date(iso);
+          return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) + " " +
+                 d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        }
+        statusCls(s) {
+          return s === "in-review" ? "stBlue" : s === "archived" ? "stMuted" : s === "rejected" ? "stRed" : "stInk";
+        }
+        column(rec) {
+          return {
+            title: rec.title,
+            meta: "Submitted " + this.fmt(rec.submitted_at) + " · " + rec.status,
+            contracts: (rec.contracts || []).map((c) => ({
+              name: c.name, description: c.description,
+              meta: "Latency guarantee: " + c.latency_ms + " ms · UCR guarantee: " + c.ucr
+            })),
+            audit: (rec.audit || []).map((e) => ({
+              at: this.fmt(e.at),
+              line: e.actor + " " + e.action.replace("_", " ") + (e.detail ? " — " + e.detail : "")
+            }))
+          };
+        }
+        renderVals() {
+          const st = this.state;
+          const filtered = st.intakes.filter((it) => {
+            const q = st.q.trim().toLowerCase();
+            const hay = (it.title + " " + (it.contracts || []).map((c) => c.name + " " + c.description).join(" ")).toLowerCase();
+            if (q && hay.indexOf(q) === -1) return false;
+            if (st.statusFilter && it.status !== st.statusFilter) return false;
+            const day = (it.submitted_at || "").slice(0, 10);
+            if (st.from && day < st.from) return false;
+            if (st.to && day > st.to) return false;
+            return true;
+          });
+          const rows = filtered.map((it) => ({
+            title: it.title,
+            date: this.fmt(it.submitted_at),
+            status: it.status,
+            statusCls: this.statusCls(it.status),
+            cls: "row" + (it.id === st.selectedId ? " rowSel" : ""),
+            open: () => this.setState({ selectedId: it.id, compareId: "" })
+          }));
+          const hasFilters = !!(st.q || st.statusFilter || st.from || st.to);
+          const sel = st.intakes.find((it) => it.id === st.selectedId);
+          const cmp = st.intakes.find((it) => it.id === st.compareId);
+          const columns = [];
+          if (sel) columns.push(this.column(sel));
+          if (sel && cmp) columns.push(this.column(cmp));
+          return {
+            offline: st.offline,
+            q: st.q, statusFilter: st.statusFilter, from: st.from, to: st.to,
+            setQ: (e) => this.setState({ q: e.target.value }),
+            setStatus: (e) => this.setState({ statusFilter: e.target.value }),
+            setFrom: (e) => this.setState({ from: e.target.value }),
+            setTo: (e) => this.setState({ to: e.target.value }),
+            clearFilters: () => this.setState({ q: "", statusFilter: "", from: "", to: "" }),
+            hasFilters: hasFilters,
+            countLine: filtered.length + " of " + st.intakes.length + " intakes",
+            noMatches: st.intakes.length > 0 && filtered.length === 0,
+            rows: rows,
+            hasDetail: !!sel,
+            compareId: st.compareId,
+            setCompare: (e) => this.setState({ compareId: e.target.value }),
+            compareOptions: st.intakes.filter((it) => it.id !== st.selectedId).map((it) => ({ id: it.id, title: it.title })),
+            gridCls: "detailGrid" + (sel && cmp ? " two" : ""),
+            columns: columns
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

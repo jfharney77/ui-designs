@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .lbl{font-size:14px;color:#161616}
+          .field{width:100%;max-width:640px;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;resize:vertical}
+          .field:focus{outline:none;border-color:#0672CB}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer;background:#0672CB;color:#FFFFFF;border:1px solid #0672CB}
+          .btn:hover{background:#0059A8;border-color:#0059A8}
+          .err{color:#CE1126;font-size:14px}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="gap:20px;max-width:640px" data-screen-label="Comments Panel">
+        <div style="font-size:16px;font-weight:700">{{ heading }}</div>
+        <sc-if value="{{ hasComments }}" hint-placeholder-val="{{ true }}">
+          <div class="fx col gap16">
+            <sc-for list="{{ rows }}" as="c" hint-placeholder-count="2">
+              <div class="fx col gap4">
+                <div class="fx ac gap8">
+                  <div style="font-size:14px;font-weight:700">{{ c.author }}</div>
+                  <div class="muted" style="font-size:13px">{{ c.when }}</div>
+                </div>
+                <div style="font-size:14px;line-height:1.5">{{ c.text }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noComments }}" hint-placeholder-val="{{ false }}">
+          <div class="muted" style="font-size:14px">No comments yet.</div>
+        </sc-if>
+        <div class="fx col" style="gap:14px">
+          <div class="fx col gap8">
+            <div class="lbl">Your name</div>
+            <input class="field" type="text" value="{{ fAuthor }}" onChange="{{ onAuthor }}" />
+          </div>
+          <div class="fx col gap8">
+            <div class="lbl">Comment</div>
+            <textarea class="field" rows="3" value="{{ fText }}" onChange="{{ onText }}"></textarea>
+          </div>
+          <sc-for list="{{ errors }}" as="err" hint-placeholder-count="0">
+            <div class="err">{{ err }}</div>
+          </sc-for>
+          <div>
+            <button class="btn" onClick="{{ add }}">Add comment</button>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = {
+            local: Array.isArray(props.comments) ? props.comments.slice() : [],
+            fAuthor: "", fText: "", errors: []
+          };
+        }
+        renderVals() {
+          const label = this.props.label ?? "";
+          const rows = this.state.local.map((c) => ({
+            author: c.author,
+            text: c.text,
+            when: c.created_at ? new Date(c.created_at).toLocaleString() : ""
+          }));
+          return {
+            heading: label ? "Comments — " + label : "Comments",
+            hasComments: rows.length > 0,
+            noComments: rows.length === 0,
+            rows: rows,
+            errors: this.state.errors,
+            fAuthor: this.state.fAuthor,
+            fText: this.state.fText,
+            onAuthor: (e) => this.setState({ fAuthor: e.target.value }),
+            onText: (e) => this.setState({ fText: e.target.value }),
+            add: () => {
+              const errors = [];
+              if (this.state.fAuthor.trim() === "") { errors.push("Your name is required."); }
+              if (this.state.fText.trim() === "") { errors.push("A comment is required."); }
+              if (errors.length > 0) { this.setState({ errors: errors }); return; }
+              const entry = {
+                author: this.state.fAuthor.trim(),
+                text: this.state.fText.trim(),
+                created_at: new Date().toISOString()
+              };
+              const onadd = this.props.onadd ?? ((c) => console.info("comment:add", c));
+              onadd(entry);
+              this.setState({ local: this.state.local.concat([entry]), fText: "", errors: [] });
+            }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

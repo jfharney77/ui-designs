@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <script src="./contract-schema.js"></script>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .errLine{color:#CE1126;font-size:14px;line-height:1.5}
+          .jsonBox{width:100%;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;line-height:1.5;color:#161616;resize:vertical}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer}
+          .btnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB}
+          .btnPrimary:hover{background:#0059A8;border-color:#0059A8}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB}
+          .btnSecondary:hover{background:#EBF5FC}
+          .hiddenInput{display:none}
+        </style>
+      </helmet>
+
+      <div class="fx col gap12" style="max-width:560px" data-screen-label="Contract JSON import">
+        <div class="muted" style="font-size:14px;line-height:1.5">Paste contract JSON below, or choose a .json file. A single contract object or an array of contracts is accepted. Files may also use a schema_version wrapper; version 1 is the latest supported.</div>
+        <div>
+          <button class="btn btnSecondary" onClick="{{ chooseFile }}">Choose file</button>
+          <input class="hiddenInput" type="file" accept=".json,application/json" ref="{{ fileRef }}" onChange="{{ onFile }}" />
+        </div>
+        <textarea class="jsonBox" rows="8" placeholder="{&quot;name&quot;: &quot;...&quot;, &quot;description&quot;: &quot;...&quot;, &quot;latency_ms&quot;: 500, &quot;ucr&quot;: 0.95}" value="{{ text }}" onChange="{{ onText }}"></textarea>
+        <div>
+          <button class="btn btnPrimary" onClick="{{ validateImport }}">Validate &amp; import</button>
+        </div>
+        <sc-if value="{{ hasErrors }}" hint-placeholder-val="{{ false }}">
+          <div class="fx col gap4">
+            <sc-for list="{{ errors }}" as="err">
+              <div class="errLine">{{ err }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasSuccess }}" hint-placeholder-val="{{ false }}">
+          <div class="muted" style="font-size:14px">{{ successMsg }}</div>
+        </sc-if>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = { text: "", errors: [], successMsg: "" };
+          this.fileRef = React.createRef();
+        }
+        renderVals() {
+          const onadd = this.props.onadd ?? ((c) => console.info("contract:add", c));
+          return {
+            text: this.state.text,
+            errors: this.state.errors,
+            hasErrors: this.state.errors.length > 0,
+            hasSuccess: this.state.successMsg !== "",
+            successMsg: this.state.successMsg,
+            fileRef: this.fileRef,
+            onText: (e) => this.setState({ text: e.target.value }),
+            chooseFile: () => {
+              if (this.fileRef.current) this.fileRef.current.click();
+            },
+            onFile: (e) => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const reader = new FileReader();
+              reader.onload = () => this.setState({ text: String(reader.result), errors: [], successMsg: "" });
+              reader.readAsText(f);
+              e.target.value = "";
+            },
+            validateImport: () => {
+              let parsed;
+              try {
+                parsed = JSON.parse(this.state.text);
+              } catch (ex) {
+                this.setState({ errors: ["Invalid JSON: " + ex.message], successMsg: "" });
+                return;
+              }
+              const result = window.ContractSchema.parseAny(parsed);
+              if (!result.ok) {
+                this.setState({ errors: result.errors, successMsg: "" });
+                return;
+              }
+              result.contracts.forEach((c) => onadd(c));
+              const n = result.contracts.length;
+              let msg = n + (n === 1 ? " contract imported." : " contracts imported.");
+              if (result.migrated) msg = n + (n === 1 ? " contract imported (upgraded from schema v" : " contracts imported (upgraded from schema v") + result.fromVersion + ").";
+              this.setState({ text: "", errors: [], successMsg: msg });
+            }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

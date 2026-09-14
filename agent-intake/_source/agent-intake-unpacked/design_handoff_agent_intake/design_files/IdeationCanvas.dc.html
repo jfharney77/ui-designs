@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .lbl{font-size:14px;font-weight:400;color:#161616}
+          .help{font-size:14px;color:#636363}
+          .field{width:100%;max-width:640px;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;resize:vertical}
+          .field:focus{outline:none;border-color:#0672CB}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="gap:20px;max-width:640px" data-screen-label="Ideation Canvas">
+        <div class="fx col gap8">
+          <div class="lbl">Problem statement</div>
+          <div class="help">Who has this problem and how often does it occur?</div>
+          <textarea class="field" rows="4" value="{{ problem }}" onChange="{{ onProblem }}"></textarea>
+        </div>
+        <div class="fx col gap8">
+          <div class="lbl">Opportunity</div>
+          <div class="help">What improves if this is solved, and roughly how much is that worth?</div>
+          <textarea class="field" rows="4" value="{{ opportunity }}" onChange="{{ onOpportunity }}"></textarea>
+        </div>
+        <div class="fx col gap8">
+          <div class="lbl">Why an agent</div>
+          <div class="help">Why is an agent the right shape, versus a script, dashboard, or human process?</div>
+          <textarea class="field" rows="4" value="{{ rationale }}" onChange="{{ onRationale }}"></textarea>
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          const v = props.value ?? {};
+          this.state = {
+            problem_statement: v.problem_statement ?? "",
+            opportunity: v.opportunity ?? "",
+            agent_rationale: v.agent_rationale ?? ""
+          };
+        }
+        emit(patch) {
+          this.setState(patch, () => {
+            const full = {
+              problem_statement: this.state.problem_statement,
+              opportunity: this.state.opportunity,
+              agent_rationale: this.state.agent_rationale
+            };
+            const onchange = this.props.onchange ?? ((o) => console.info("ideation:change", o));
+            onchange(full);
+          });
+        }
+        renderVals() {
+          return {
+            problem: this.state.problem_statement,
+            opportunity: this.state.opportunity,
+            rationale: this.state.agent_rationale,
+            onProblem: (e) => this.emit({ problem_statement: e.target.value }),
+            onOpportunity: (e) => this.emit({ opportunity: e.target.value }),
+            onRationale: (e) => this.emit({ agent_rationale: e.target.value })
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

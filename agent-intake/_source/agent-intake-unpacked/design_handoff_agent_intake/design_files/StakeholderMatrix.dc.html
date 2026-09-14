@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .lbl{font-size:14px;color:#161616}
+          .field{width:100%;max-width:640px;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;background:#FFFFFF;resize:vertical}
+          .field:focus{outline:none;border-color:#0672CB}
+          .row{border:1px solid #D2D2D2;border-radius:2px;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;max-width:640px}
+          .rowName{font-size:15px;font-weight:700}
+          .btn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer}
+          .btnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB}
+          .btnPrimary:hover{background:#0059A8;border-color:#0059A8}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB;font-size:13px;padding:8px 16px}
+          .btnSecondary:hover{background:#EBF5FC}
+          .err{color:#CE1126;font-size:14px}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="gap:20px;max-width:640px" data-screen-label="Stakeholder Matrix">
+        <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:14px;color:#161616">{{ readinessText }}</div>
+        </sc-if>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
+          <div class="row">
+            <div class="fx col gap4" style="min-width:0">
+              <div class="rowName">{{ r.name }}</div>
+              <div class="muted" style="font-size:14px">{{ r.roleLine }}</div>
+              <div class="muted" style="font-size:14px">{{ r.stanceLine }}</div>
+              <sc-if value="{{ r.hasNotes }}" hint-placeholder-val="{{ false }}">
+                <div class="muted" style="font-size:14px;line-height:1.5">{{ r.notes }}</div>
+              </sc-if>
+            </div>
+            <button class="btnSecondary btn" onClick="{{ r.remove }}">Remove</button>
+          </div>
+        </sc-for>
+
+        <div class="fx col" style="gap:14px">
+          <div class="fx col gap8">
+            <div class="lbl">Name</div>
+            <input class="field" type="text" value="{{ fName }}" onChange="{{ onName }}" />
+          </div>
+          <div class="fx col gap8">
+            <div class="lbl">Role</div>
+            <input class="field" type="text" value="{{ fRole }}" onChange="{{ onRole }}" />
+          </div>
+          <div class="fx col gap8">
+            <div class="lbl">Stance</div>
+            <select class="field" value="{{ fStance }}" onChange="{{ onStance }}" style="resize:none">
+              <option value="align">Align</option>
+              <option value="concern">Concern</option>
+              <option value="blocker">Blocker</option>
+            </select>
+          </div>
+          <div class="fx col gap8">
+            <div class="lbl">Notes</div>
+            <textarea class="field" rows="3" value="{{ fNotes }}" onChange="{{ onNotes }}"></textarea>
+          </div>
+          <sc-for list="{{ errors }}" as="err" hint-placeholder-count="0">
+            <div class="err">{{ err }}</div>
+          </sc-for>
+          <div>
+            <button class="btn btnPrimary" onClick="{{ add }}">Add stakeholder</button>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          const v = props.value ?? {};
+          this.state = {
+            stakeholders: Array.isArray(v.stakeholders) ? v.stakeholders.slice() : [],
+            fName: "", fRole: "", fStance: "align", fNotes: "",
+            errors: []
+          };
+        }
+        readiness(list) {
+          const aligned = list.filter((s) => s.stance === "align").length;
+          const concerns = list.filter((s) => s.stance === "concern").length;
+          const blockers = list.filter((s) => s.stance === "blocker").length;
+          return { total: list.length, aligned: aligned, concerns: concerns, blockers: blockers };
+        }
+        emit(list) {
+          const onchange = this.props.onchange ?? ((o) => console.info("stakeholders:change", o));
+          onchange({ stakeholders: list, readiness: this.readiness(list) });
+        }
+        renderVals() {
+          const list = this.state.stakeholders;
+          const r = this.readiness(list);
+          const readinessText = r.total + " stakeholder" + (r.total === 1 ? "" : "s") + ": " +
+            r.aligned + " aligned, " + r.concerns + " concern" + (r.concerns === 1 ? "" : "s") + ", " +
+            r.blockers + " blocker" + (r.blockers === 1 ? "" : "s") + ".";
+          const rows = list.map((s, i) => ({
+            name: s.name,
+            roleLine: "Role: " + s.role,
+            stanceLine: "Stance: " + s.stance,
+            notes: s.notes,
+            hasNotes: !!(s.notes && s.notes.length),
+            remove: () => {
+              const next = this.state.stakeholders.filter((x, j) => j !== i);
+              this.setState({ stakeholders: next });
+              this.emit(next);
+            }
+          }));
+          return {
+            hasRows: list.length > 0,
+            readinessText: readinessText,
+            rows: rows,
+            errors: this.state.errors,
+            fName: this.state.fName,
+            fRole: this.state.fRole,
+            fStance: this.state.fStance,
+            fNotes: this.state.fNotes,
+            onName: (e) => this.setState({ fName: e.target.value }),
+            onRole: (e) => this.setState({ fRole: e.target.value }),
+            onStance: (e) => this.setState({ fStance: e.target.value }),
+            onNotes: (e) => this.setState({ fNotes: e.target.value }),
+            add: () => {
+              const errors = [];
+              if (this.state.fName.trim() === "") { errors.push("Name is required."); }
+              if (this.state.fRole.trim() === "") { errors.push("Role is required."); }
+              if (errors.length > 0) { this.setState({ errors: errors }); return; }
+              const entry = {
+                name: this.state.fName.trim(),
+                role: this.state.fRole.trim(),
+                stance: this.state.fStance,
+                notes: this.state.fNotes.trim()
+              };
+              const next = this.state.stakeholders.concat([entry]);
+              this.setState({ stakeholders: next, fName: "", fRole: "", fStance: "align", fNotes: "", errors: [] });
+              this.emit(next);
+            }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

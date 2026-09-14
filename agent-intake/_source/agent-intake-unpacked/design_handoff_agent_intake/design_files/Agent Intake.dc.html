@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet" />
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .gap32{gap:32px}
+          .muted{color:#636363}
+          .pageTitle{font-size:40px;font-weight:300;line-height:1.2}
+          .stepBox{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 12px;border:1px solid #D2D2D2;border-radius:2px;background:#FFFFFF;font-size:14px;font-weight:400;color:#636363;text-align:center}
+          .stepBoxActive{border:1px solid #0672CB;color:#0672CB;font-weight:700}
+          .stepBoxDone{border:1px solid #0672CB;background:#EBF5FC;color:#0672CB;font-weight:400}
+          .check{font-size:13px;font-weight:700}
+          .card{background:#FFFFFF;border:1px solid #D2D2D2;border-radius:4px}
+          .stepTitle{font-size:28px;font-weight:400;line-height:1.25}
+          .contractBox{border:1px solid #D2D2D2;border-radius:2px;padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+          .contractName{font-size:15px;font-weight:700}
+          .modeBtn{padding:10px 20px;border:1px solid #D2D2D2;border-radius:2px;background:#FFFFFF;color:#636363;font-size:14px;font-weight:400;cursor:pointer}
+          .modeBtnActive{border:1px solid #0672CB;color:#0672CB;font-weight:700}
+          .wzBtnSmall{font-size:13px;padding:8px 16px}
+          .err{color:#CE1126;font-size:14px}
+          .wzBtn{font-size:14px;font-weight:700;border-radius:2px;padding:12px 24px;cursor:pointer;font-family:inherit}
+          .wzBtnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB}
+          .wzBtnPrimary:hover{background:#0059A8;border-color:#0059A8}
+          .wzBtnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB}
+          .wzBtnSecondary:hover{background:#EBF5FC}
+          .doneMark{width:56px;height:56px;border-radius:50%;background:#0672CB;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:26px}
+          .fieldLabel{font-size:14px;font-weight:700;color:#161616}
+          .sel{border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;background:#FFFFFF;color:#161616;max-width:420px}
+          .sumLabel{font-size:14px;font-weight:700;color:#161616}
+          .sumValue{font-size:14px;color:#636363;line-height:1.5}
+          .wzCard{padding:40px}
+          @media (max-width:760px){
+            .stepRow{flex-wrap:wrap}
+            .stepBox{flex:1 1 45%;min-width:45%}
+            .wzCard{padding:20px}
+            .wzFooter{flex-direction:column;align-items:stretch;gap:12px}
+            .wzFooter .wzBtn{width:100%}
+            .navLinks{display:none}
+            .pageTitle{font-size:30px}
+          }
+          @media print{
+            .noPrint{display:none !important}
+            .pageBg{background:#FFFFFF !important}
+            .contentCol{width:100% !important;padding:16px 0 !important}
+            .card{border:none !important}
+            .wzCard{padding:0 !important}
+            .wzBtn,.modeBtn{display:none !important}
+            body{color:#000000}
+          }
+        </style>
+      </helmet>
+
+      <div class="fx col pageBg" style="min-height:100vh;background:#F5F6F7" data-screen-label="Agent Intake">
+
+        <div class="noPrint" style="background:#FFFFFF;border-bottom:1px solid #D2D2D2">
+          <div class="fx ac jb" style="width:min(1180px,94vw);margin:0 auto;height:56px">
+            <div class="fx ac" style="gap:36px">
+              <img src="./delllogo.png" alt="Dell Technologies" style="height:28px;width:auto;display:block" />
+              <div class="fx ac navLinks" style="gap:24px;font-size:14px;color:#161616">
+                <span>Products</span>
+                <span>Solutions</span>
+                <span>Services</span>
+                <span style="color:#0672CB;font-weight:700">Support</span>
+              </div>
+            </div>
+            <div class="muted" style="font-size:14px">Sign In</div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF">
+          <div class="fx col gap12" style="width:min(960px,92vw);margin:0 auto;padding:48px 0">
+            <div class="pageTitle">New agent intake process</div>
+            <div class="muted" style="font-size:16px;max-width:64ch;line-height:1.5">Five human-in-the-loop checkpoints take a proposal from raw idea to a committed delivery path.</div>
+          </div>
+        </div>
+
+        <div class="fx col gap32 contentCol" style="width:min(960px,92vw);margin:0 auto;padding:32px 0 80px">
+
+          <div class="fx stepRow noPrint" style="gap:8px" role="list">
+            <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+              <div class="{{ s.cls }}" role="listitem" aria-current="{{ s.aria }}">
+                <sc-if value="{{ s.done }}" hint-placeholder-val="{{ false }}">
+                  <span class="check">✓</span>
+                </sc-if>
+                <span>{{ s.title }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ true }}">
+            <div class="card fx col wzCard">
+              <sc-if value="{{ hasDraftNote }}" hint-placeholder-val="{{ false }}">
+                <div class="fx ac jb noPrint" style="margin-bottom:20px;gap:16px">
+                  <div class="muted" style="font-size:14px">{{ draftNote }}</div>
+                  <button class="wzBtn wzBtnSecondary wzBtnSmall" onClick="{{ discardDraft }}">Discard draft</button>
+                </div>
+              </sc-if>
+              <div class="stepTitle">{{ stepTitle }}</div>
+              <div class="muted" style="font-size:15px;line-height:1.55;max-width:64ch;margin-top:12px">{{ stepDesc }}</div>
+
+              <sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ true }}">
+                <div class="fx col" style="gap:28px;margin-top:28px">
+                  <div class="fx col gap8">
+                    <div class="fieldLabel">Start from an intake type</div>
+                    <select class="sel" value="{{ intakeType }}" onChange="{{ setIntakeType }}" aria-label="Start from an intake type">
+                      <option value="">Start from an intake type</option>
+                      <option value="customer-support">Customer-support agent</option>
+                      <option value="internal-tooling">Internal-tooling agent</option>
+                      <option value="data-processing">Data-processing agent</option>
+                    </select>
+                    <div class="muted" style="font-size:14px">Selecting a type replaces the fields below with a starting draft.</div>
+                  </div>
+                  <sc-if value="{{ seedEven }}" hint-placeholder-val="{{ true }}">
+                    <dc-import name="IdeationCanvas" value="{{ ideation }}" onchange="{{ onIdeationChange }}" hint-size="100%,480px"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ seedOdd }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="IdeationCanvas" value="{{ ideation }}" onchange="{{ onIdeationChange }}" hint-size="100%,480px"></dc-import>
+                  </sc-if>
+                  <div class="noPrint">
+                    <dc-import name="CommentsPanel" label="{{ stepTitle }}" comments="{{ stepComments }}" onadd="{{ addComment }}" hint-size="100%,320px"></dc-import>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
+                <div class="fx col" style="gap:28px;margin-top:28px">
+                  <dc-import name="StakeholderMatrix" value="{{ stakeholderState }}" onchange="{{ onStakeholdersChange }}" hint-size="100%,640px"></dc-import>
+                  <div class="noPrint">
+                    <dc-import name="CommentsPanel" label="{{ stepTitle }}" comments="{{ stepComments }}" onadd="{{ addComment }}" hint-size="100%,320px"></dc-import>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+                <div class="fx col" style="gap:28px;margin-top:28px">
+                  <dc-import name="ExecSignoff" value="{{ signoffState }}" onchange="{{ onSignoffChange }}" hint-size="100%,640px"></dc-import>
+                  <div class="noPrint">
+                    <dc-import name="CommentsPanel" label="{{ stepTitle }}" comments="{{ stepComments }}" onadd="{{ addComment }}" hint-size="100%,320px"></dc-import>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isStep4 }}" hint-placeholder-val="{{ false }}">
+                <div class="fx col" style="gap:28px;margin-top:28px">
+                  <div class="fx col gap12">
+                    <div style="font-size:16px;font-weight:700">Agent contracts</div>
+                    <sc-if value="{{ noContracts }}" hint-placeholder-val="{{ true }}">
+                      <div class="muted" style="font-size:14px">No agent contracts defined yet. Add one below or import from JSON or CSV.</div>
+                    </sc-if>
+                    <sc-for list="{{ contractRows }}" as="c" hint-placeholder-count="2">
+                      <div class="contractBox">
+                        <div class="fx col gap4" style="min-width:0">
+                          <div class="contractName">{{ c.name }}</div>
+                          <div class="muted" style="font-size:14px;line-height:1.5">{{ c.description }}</div>
+                          <div class="muted" style="font-size:14px">{{ c.meta }}</div>
+                        </div>
+                        <div class="fx ac gap8" style="flex:none">
+                          <button class="wzBtn wzBtnSecondary wzBtnSmall" onClick="{{ c.edit }}" aria-label="{{ c.editLabel }}">Edit</button>
+                          <button class="wzBtn wzBtnSecondary wzBtnSmall" onClick="{{ c.remove }}" aria-label="{{ c.removeLabel }}">Remove</button>
+                        </div>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ hasContracts }}" hint-placeholder-val="{{ false }}">
+                      <dc-import name="ContractExport" contracts="{{ contracts }}" hint-size="100%,120px"></dc-import>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{ isEditing }}" hint-placeholder-val="{{ false }}">
+                    <dc-import name="ContractManualEntry" initial="{{ editingContract }}" onsave="{{ saveEdit }}" oncancel="{{ cancelEdit }}" resetkey="{{ editKey }}" hint-size="100%,560px"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ notEditing }}" hint-placeholder-val="{{ true }}">
+                    <div class="fx col gap16">
+                      <div class="fx" style="gap:8px">
+                        <button class="{{ manualBtnCls }}" onClick="{{ setManual }}">Enter manually</button>
+                        <button class="{{ importBtnCls }}" onClick="{{ setImport }}">Import JSON</button>
+                        <button class="{{ csvBtnCls }}" onClick="{{ setCsv }}">Import CSV</button>
+                      </div>
+                      <sc-if value="{{ modeManual }}" hint-placeholder-val="{{ true }}">
+                        <dc-import name="ContractManualEntry" onadd="{{ addContract }}" hint-size="100%,520px"></dc-import>
+                      </sc-if>
+                      <sc-if value="{{ modeImport }}" hint-placeholder-val="{{ false }}">
+                        <dc-import name="ContractJsonImport" onadd="{{ addContract }}" hint-size="100%,460px"></dc-import>
+                      </sc-if>
+                      <sc-if value="{{ modeCsv }}" hint-placeholder-val="{{ false }}">
+                        <dc-import name="ContractCsvImport" onadd="{{ addContract }}" hint-size="100%,460px"></dc-import>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                  <div class="noPrint">
+                    <dc-import name="CommentsPanel" label="{{ stepTitle }}" comments="{{ stepComments }}" onadd="{{ addComment }}" hint-size="100%,320px"></dc-import>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isStep5 }}" hint-placeholder-val="{{ false }}">
+                <div class="fx col" style="gap:28px;margin-top:28px">
+                  <div class="fx col gap16">
+                    <div style="font-size:16px;font-weight:700">Review</div>
+                    <sc-for list="{{ summaryRows }}" as="r" hint-placeholder-count="6">
+                      <div class="fx col gap4">
+                        <div class="sumLabel">{{ r.label }}</div>
+                        <div class="sumValue">{{ r.value }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <dc-import name="PathDecision" value="{{ pathState }}" onchange="{{ onPathChange }}" hint-size="100%,640px"></dc-import>
+                  <div class="noPrint">
+                    <dc-import name="CommentsPanel" label="{{ stepTitle }}" comments="{{ stepComments }}" onadd="{{ addComment }}" hint-size="100%,320px"></dc-import>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ hasGateError }}" hint-placeholder-val="{{ false }}">
+                <div class="err" style="margin-top:24px" role="alert">{{ gateError }}</div>
+              </sc-if>
+
+              <div class="fx ac jb wzFooter noPrint" style="margin-top:32px">
+                <div>
+                  <sc-if value="{{ canBack }}" hint-placeholder-val="{{ true }}">
+                    <button class="wzBtn wzBtnSecondary" onClick="{{ back }}">Back</button>
+                  </sc-if>
+                </div>
+                <div class="fx ac gap12">
+                  <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+                    <button class="wzBtn wzBtnPrimary" onClick="{{ next }}">Continue to {{ nextTitle }}</button>
+                  </sc-if>
+                  <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+                    <button class="wzBtn wzBtnPrimary" onClick="{{ submit }}">Submit intake</button>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+            <div class="card fx col ac gap16" style="padding:64px 40px;text-align:center" data-screen-label="Intake submitted">
+              <div class="doneMark">✓</div>
+              <div style="font-size:28px;font-weight:400">Intake submitted</div>
+              <div class="muted" style="font-size:15px;max-width:52ch;line-height:1.55">All five checkpoints are complete. The intake:submitted event has been emitted for downstream handling.</div>
+              <sc-if value="{{ hasBackendNote }}" hint-placeholder-val="{{ false }}">
+                <div class="muted" style="font-size:14px">{{ backendNote }}</div>
+              </sc-if>
+              <button class="wzBtn wzBtnSecondary" onClick="{{ restart }}" style="margin-top:8px">Start a new intake</button>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = {
+            step: 1, submitted: false,
+            contracts: [], entryMode: "manual", editingIndex: -1,
+            intake_type: "", ideation: null, ideationSeed: 0,
+            stakeholders: null, signoff: null, pathdecision: null,
+            comments: { 1: [], 2: [], 3: [], 4: [], 5: [] },
+            gateError: "", backendNote: "", draftRestoredAt: ""
+          };
+          this.DRAFT_KEY = "agent-intake:draft:v1";
+          try {
+            const raw = window.localStorage.getItem(this.DRAFT_KEY);
+            if (raw) {
+              const dr = JSON.parse(raw);
+              if (dr && typeof dr === "object") {
+                this.state = Object.assign({}, this.state, {
+                  step: Math.min(5, Math.max(1, dr.step || 1)),
+                  intake_type: dr.intake_type || "",
+                  ideation: dr.ideation || null,
+                  stakeholders: dr.stakeholders || null,
+                  signoff: dr.signoff || null,
+                  contracts: Array.isArray(dr.contracts) ? dr.contracts : [],
+                  pathdecision: dr.pathdecision || null,
+                  comments: (dr.comments && typeof dr.comments === "object") ? Object.assign({ 1: [], 2: [], 3: [], 4: [], 5: [] }, dr.comments) : this.state.comments,
+                  draftRestoredAt: dr.savedAt || ""
+                });
+              }
+            }
+          } catch (e) {}
+          this.defs = [
+            { title: "Ideate", desc: "Capture the raw idea. Humans frame the problem, sketch the opportunity, and articulate why an agent is the right shape for it." },
+            { title: "Assess & Align", desc: "Evaluate feasibility and fit. Stakeholders weigh the idea against strategy, constraints, and existing work, and align on whether to carry it forward." },
+            { title: "Exec Sign-off", desc: "Executive review of the aligned proposal. A named approver signs off before any design investment is made." },
+            { title: "Spec Design", desc: "Define each proposed agent's use case and its agent contract: name, description, latency guarantee, and UCR guarantee. Contracts must be defined before submitting for approval." },
+            { title: "Path Decision", desc: "Review the full intake record, decide the delivery path for the specified agent, and submit." }
+          ];
+          this.typeDrafts = {
+            "customer-support": {
+              problem_statement: "Support volume is growing faster than the team; routine requests wait behind complex ones and response times are slipping.",
+              opportunity: "Deflect or accelerate the routine share of requests, cutting first-response time and freeing specialists for the hard cases.",
+              agent_rationale: "The work is conversational, high-volume, and pattern-heavy — an agent can triage and resolve within guardrails where a static FAQ or script cannot."
+            },
+            "internal-tooling": {
+              problem_statement: "An internal workflow depends on manual, repetitive steps across several tools, costing hours per week and inviting copy-paste errors.",
+              opportunity: "Automate the cross-tool handoffs end to end so the team spends time on judgment calls rather than mechanics.",
+              agent_rationale: "The task chain needs light reasoning between tool calls (matching, summarizing, exception handling), which is agent-shaped rather than a fixed pipeline."
+            },
+            "data-processing": {
+              problem_statement: "Incoming data needs cleaning, enrichment, and validation before use, and the current process is slow, inconsistent, and hard to audit.",
+              opportunity: "Standardize and speed up the pipeline while producing an auditable record of every transformation decision.",
+              agent_rationale: "Records vary enough that rule-based validation misses cases; an agent can classify and enrich ambiguous records and escalate the truly unclear ones."
+            }
+          };
+        }
+        componentDidMount() {
+          this._onKey = (e) => {
+            if (!e.altKey) { return; }
+            const el = document.activeElement;
+            const tag = el ? el.tagName : "";
+            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") { return; }
+            if (e.key === "ArrowRight") { e.preventDefault(); this.goNext(); }
+            if (e.key === "ArrowLeft") { e.preventDefault(); this.goBack(); }
+          };
+          this._onBeforeUnload = (e) => {
+            if (this.hasWork() && !this.state.submitted) { e.preventDefault(); e.returnValue = ""; }
+          };
+          window.addEventListener("keydown", this._onKey);
+          window.addEventListener("beforeunload", this._onBeforeUnload);
+        }
+        componentWillUnmount() {
+          window.removeEventListener("keydown", this._onKey);
+          window.removeEventListener("beforeunload", this._onBeforeUnload);
+          if (this._saveTimer) { clearTimeout(this._saveTimer); }
+        }
+        componentDidUpdate() {
+          if (this._saveTimer) { clearTimeout(this._saveTimer); }
+          this._saveTimer = setTimeout(() => this.saveDraft(), 800);
+        }
+        hasWork() {
+          const st = this.state;
+          const anyComments = [1, 2, 3, 4, 5].some((k) => (st.comments[k] || []).length > 0);
+          return !!(st.intake_type || st.ideation || st.stakeholders || st.signoff || st.pathdecision || st.contracts.length > 0 || anyComments || st.step > 1);
+        }
+        saveDraft() {
+          try {
+            if (this.state.submitted) { return; }
+            if (!this.hasWork()) { window.localStorage.removeItem(this.DRAFT_KEY); return; }
+            const st = this.state;
+            window.localStorage.setItem(this.DRAFT_KEY, JSON.stringify({
+              savedAt: new Date().toISOString(),
+              step: st.step, intake_type: st.intake_type, ideation: st.ideation,
+              stakeholders: st.stakeholders, signoff: st.signoff, contracts: st.contracts,
+              pathdecision: st.pathdecision, comments: st.comments
+            }));
+          } catch (e) {}
+        }
+        clearDraft() {
+          try { window.localStorage.removeItem(this.DRAFT_KEY); } catch (e) {}
+        }
+        freshState() {
+          return {
+            step: 1, submitted: false,
+            contracts: [], entryMode: "manual", editingIndex: -1,
+            intake_type: "", ideation: null, ideationSeed: 0,
+            stakeholders: null, signoff: null, pathdecision: null,
+            comments: { 1: [], 2: [], 3: [], 4: [], 5: [] },
+            gateError: "", backendNote: "", draftRestoredAt: ""
+          };
+        }
+        gateMessage() {
+          const st = this.state;
+          const readiness = st.stakeholders && st.stakeholders.readiness ? st.stakeholders.readiness : null;
+          if (st.step === 2 && readiness && readiness.blockers > 0) { return "Resolve blocker stances before continuing."; }
+          if (st.step === 3 && !(st.signoff && st.signoff.approved)) { return "Exec sign-off requires at least one approval and no rejections."; }
+          if (st.step === 4 && st.contracts.length === 0) { return "Define at least one agent contract before continuing."; }
+          return "";
+        }
+        goNext() {
+          if (this.state.submitted || this.state.step >= 5) { return; }
+          const msg = this.gateMessage();
+          if (msg) { this.setState({ gateError: msg }); return; }
+          this.setState({ step: this.state.step + 1, gateError: "" });
+        }
+        goBack() {
+          if (this.state.submitted || this.state.step <= 1) { return; }
+          this.setState({ step: this.state.step - 1, gateError: "" });
+        }
+        renderVals() {
+          const st = this.state;
+          const step = st.step;
+          const submitted = st.submitted;
+          const steps = this.defs.map((d, i) => {
+            const n = i + 1;
+            const done = submitted || n < step;
+            const active = !submitted && n === step;
+            return { title: d.title, done: done, cls: "stepBox" + (done ? " stepBoxDone" : active ? " stepBoxActive" : ""), aria: active ? "step" : "false" };
+          });
+          const d = this.defs[step - 1];
+          const contracts = st.contracts;
+          const contractRows = contracts.map((c, i) => ({
+            name: c.name,
+            description: c.description,
+            meta: "Latency guarantee: " + c.latency_ms + " ms · UCR guarantee: " + c.ucr,
+            editLabel: "Edit contract " + c.name,
+            removeLabel: "Remove contract " + c.name,
+            edit: () => this.setState({ editingIndex: i, gateError: "" }),
+            remove: () => this.setState({ contracts: this.state.contracts.filter((x, j) => j !== i), editingIndex: -1 })
+          }));
+          const mode = st.entryMode;
+          const editing = st.editingIndex >= 0 && st.editingIndex < contracts.length;
+          const ideation = st.ideation || { problem_statement: "", opportunity: "", agent_rationale: "" };
+          const readiness = st.stakeholders && st.stakeholders.readiness ? st.stakeholders.readiness : null;
+          const typeLabels = { "customer-support": "Customer-support agent", "internal-tooling": "Internal-tooling agent", "data-processing": "Data-processing agent" };
+          const summaryRows = [
+            { label: "Intake type", value: st.intake_type ? typeLabels[st.intake_type] : "Not provided." },
+            { label: "Problem", value: ideation.problem_statement || "Not provided." },
+            { label: "Opportunity", value: ideation.opportunity || "Not provided." },
+            { label: "Why an agent", value: ideation.agent_rationale || "Not provided." },
+            { label: "Stakeholders", value: readiness ? (readiness.total + " stakeholders — " + readiness.aligned + " aligned, " + readiness.concerns + " concerns, " + readiness.blockers + " blockers") : "Not provided." },
+            { label: "Exec sign-off", value: st.signoff ? ((st.signoff.approved ? "Approved" : "Not approved") + " — " + st.signoff.approvals.length + " decision" + (st.signoff.approvals.length === 1 ? "" : "s") + " recorded") : "Not provided." },
+            { label: "Contracts", value: contracts.length ? (contracts.length + " contract" + (contracts.length === 1 ? "" : "s") + ": " + contracts.map(c => c.name).join(", ")) : "None defined." }
+          ];
+          return {
+            hasDraftNote: st.draftRestoredAt !== "" && !submitted,
+            draftNote: st.draftRestoredAt !== "" ? "Draft from " + new Date(st.draftRestoredAt).toLocaleString() + " restored." : "",
+            discardDraft: () => { this.clearDraft(); this.setState(this.freshState()); },
+            steps: steps,
+            showPanel: !submitted,
+            submitted: submitted,
+            stepTitle: d.title,
+            stepDesc: d.desc,
+            isStep1: !submitted && step === 1,
+            isStep2: !submitted && step === 2,
+            isStep3: !submitted && step === 3,
+            isStep4: !submitted && step === 4,
+            isStep5: !submitted && step === 5,
+            intakeType: st.intake_type,
+            setIntakeType: (e) => {
+              const k = e.target.value;
+              if (!k) { this.setState({ intake_type: "" }); return; }
+              const t = this.typeDrafts[k];
+              this.setState({ intake_type: k, ideation: { problem_statement: t.problem_statement, opportunity: t.opportunity, agent_rationale: t.agent_rationale }, ideationSeed: this.state.ideationSeed + 1 });
+            },
+            seedEven: st.ideationSeed % 2 === 0,
+            seedOdd: st.ideationSeed % 2 === 1,
+            ideation: st.ideation,
+            onIdeationChange: (full) => this.setState({ ideation: full }),
+            stakeholderState: st.stakeholders,
+            onStakeholdersChange: (full) => this.setState({ stakeholders: full }),
+            signoffState: st.signoff,
+            onSignoffChange: (full) => this.setState({ signoff: full }),
+            pathState: st.pathdecision,
+            onPathChange: (full) => this.setState({ pathdecision: full }),
+            stepComments: st.comments[step] || [],
+            addComment: (entry) => {
+              const all = Object.assign({}, this.state.comments);
+              all[this.state.step] = (all[this.state.step] || []).concat([entry]);
+              this.setState({ comments: all });
+            },
+            summaryRows: summaryRows,
+            contractRows: contractRows,
+            contracts: contracts,
+            noContracts: contracts.length === 0,
+            hasContracts: contracts.length > 0,
+            isEditing: editing,
+            notEditing: !editing,
+            editingContract: editing ? contracts[st.editingIndex] : null,
+            editKey: st.editingIndex,
+            saveEdit: (c) => {
+              const next = this.state.contracts.slice();
+              next[this.state.editingIndex] = c;
+              this.setState({ contracts: next, editingIndex: -1 });
+            },
+            cancelEdit: () => this.setState({ editingIndex: -1 }),
+            modeManual: mode === "manual",
+            modeImport: mode === "import",
+            modeCsv: mode === "csv",
+            manualBtnCls: "modeBtn" + (mode === "manual" ? " modeBtnActive" : ""),
+            importBtnCls: "modeBtn" + (mode === "import" ? " modeBtnActive" : ""),
+            csvBtnCls: "modeBtn" + (mode === "csv" ? " modeBtnActive" : ""),
+            setManual: () => this.setState({ entryMode: "manual" }),
+            setImport: () => this.setState({ entryMode: "import" }),
+            setCsv: () => this.setState({ entryMode: "csv" }),
+            addContract: (c) => this.setState({ contracts: this.state.contracts.concat([c]), gateError: "" }),
+            gateError: st.gateError,
+            hasGateError: st.gateError !== "",
+            backendNote: st.backendNote,
+            hasBackendNote: st.backendNote !== "",
+            canBack: step > 1,
+            notLast: step < 5,
+            isLast: step === 5,
+            nextTitle: step < 5 ? this.defs[step].title : "",
+            back: () => this.goBack(),
+            next: () => this.goNext(),
+            submit: () => {
+              const pd = this.state.pathdecision;
+              if (!(pd && pd.decided)) {
+                this.setState({ gateError: "Choose a delivery path and justification before submitting." });
+                return;
+              }
+              const commentsByTitle = {};
+              this.defs.forEach((def, i) => { commentsByTitle[def.title] = this.state.comments[i + 1] || []; });
+              const payload = {
+                completedAt: new Date().toISOString(),
+                steps: this.defs.map(x => x.title),
+                intake_type: this.state.intake_type,
+                ideation: this.state.ideation,
+                stakeholders: this.state.stakeholders,
+                signoff: this.state.signoff,
+                contracts: this.state.contracts,
+                pathdecision: pd,
+                comments: commentsByTitle
+              };
+              this.setState({ submitted: true, gateError: "", backendNote: "", draftRestoredAt: "" });
+              this.clearDraft();
+              const evt = new CustomEvent("intake:submitted", { detail: payload });
+              window.dispatchEvent(evt);
+              console.info("intake:submitted", payload);
+              fetch("http://localhost:8500/api/intakes", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              }).then((r) => {
+                if (!r.ok) { throw new Error("status " + r.status); }
+                this.setState({ backendNote: "Saved to backend." });
+              }).catch(() => {
+                this.setState({ backendNote: "Backend offline — intake not persisted." });
+              });
+            },
+            restart: () => { this.clearDraft(); this.setState(this.freshState()); }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

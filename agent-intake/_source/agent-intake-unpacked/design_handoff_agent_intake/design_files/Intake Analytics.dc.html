@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet" />
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .pageTitle{font-size:40px;font-weight:300;line-height:1.2}
+          .card{background:#FFFFFF;border:1px solid #D2D2D2;border-radius:4px}
+          .chartTitle{font-size:16px;font-weight:700}
+          .barLabel{flex:0 0 160px;font-size:14px;color:#636363;text-align:right}
+          .barTrack{flex:1 1 auto;min-width:0}
+          .bar{background:#0672CB;border-radius:2px;height:20px}
+          .barCount{flex:0 0 40px;font-size:14px;color:#161616}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="min-height:100vh;background:#F5F6F7" data-screen-label="Intake Analytics">
+
+        <div style="background:#FFFFFF;border-bottom:1px solid #D2D2D2">
+          <div class="fx ac jb" style="width:min(1180px,94vw);margin:0 auto;height:56px">
+            <div class="fx ac" style="gap:36px">
+              <img src="./delllogo.png" alt="Dell Technologies" style="height:28px;width:auto;display:block" />
+              <div class="fx ac" style="gap:24px;font-size:14px;color:#161616">
+                <span>Products</span>
+                <span>Solutions</span>
+                <span>Services</span>
+                <span style="color:#0672CB;font-weight:700">Support</span>
+              </div>
+            </div>
+            <div class="muted" style="font-size:14px">Sign In</div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF">
+          <div class="fx col gap12" style="width:min(960px,92vw);margin:0 auto;padding:48px 0">
+            <div class="pageTitle">Intake Analytics</div>
+            <div class="muted" style="font-size:16px;max-width:64ch;line-height:1.5">Aggregate view of submitted intakes: pipeline status, contract volume, and how aggressive the proposed guarantees are.</div>
+          </div>
+        </div>
+
+        <div class="fx col" style="gap:24px;width:min(960px,92vw);margin:0 auto;padding:32px 0 80px">
+
+          <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
+            <div class="muted" style="font-size:14px">Showing sample data — backend offline.</div>
+          </sc-if>
+
+          <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+            <div class="muted" style="font-size:14px">No intakes submitted yet.</div>
+          </sc-if>
+
+          <sc-for list="{{ charts }}" as="ch" hint-placeholder-count="4">
+            <div class="card fx col" style="padding:32px;gap:16px">
+              <div class="chartTitle">{{ ch.title }}</div>
+              <div class="muted" style="font-size:14px">{{ ch.subtitle }}</div>
+              <div class="fx col" style="gap:10px">
+                <sc-for list="{{ ch.bars }}" as="b" hint-placeholder-count="4">
+                  <div class="fx ac" style="gap:12px">
+                    <div class="barLabel">{{ b.label }}</div>
+                    <div class="barTrack">
+                      <div class="bar" style="{{ b.style }}"></div>
+                    </div>
+                    <div class="barCount">{{ b.count }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.state = { intakes: [], offline: false, loaded: false };
+          this.sample = [
+            { id: "i1", title: "Order Triage Agent", submitted_at: "2026-06-02T14:10:00Z", status: "submitted",
+              contracts: [{ name: "Order Triage Agent", latency_ms: 800, ucr: 0.97 }] },
+            { id: "i2", title: "Warranty Lookup Agent", submitted_at: "2026-06-09T09:32:00Z", status: "in-review",
+              contracts: [{ name: "Warranty Lookup", latency_ms: 400, ucr: 0.95 }, { name: "Entitlement Sync", latency_ms: 2000, ucr: 0.9 }] },
+            { id: "i3", title: "Driver Update Advisor", submitted_at: "2026-06-14T16:45:00Z", status: "rejected",
+              contracts: [{ name: "Driver Advisor", latency_ms: 250, ucr: 0.99 }] },
+            { id: "i4", title: "Battery Health Monitor", submitted_at: "2026-06-20T08:15:00Z", status: "archived",
+              contracts: [{ name: "Battery Monitor", latency_ms: 5000, ucr: 0.92 }] },
+            { id: "i5", title: "Returns Eligibility Agent", submitted_at: "2026-06-27T12:05:00Z", status: "submitted",
+              contracts: [{ name: "Returns Eligibility", latency_ms: 600, ucr: 0.96 }, { name: "Label Generator", latency_ms: 1500, ucr: 0.93 }] },
+            { id: "i6", title: "Fleet Compliance Reporter", submitted_at: "2026-07-01T15:40:00Z", status: "in-review",
+              contracts: [{ name: "Compliance Reporter", latency_ms: 3000, ucr: 0.9 }] }
+          ];
+        }
+        componentDidMount() {
+          fetch("http://localhost:8500/api/intakes")
+            .then((r) => { if (!r.ok) throw new Error("bad status"); return r.json(); })
+            .then((data) => this.setState({ intakes: data, offline: false, loaded: true }))
+            .catch(() => this.setState({ intakes: this.sample, offline: true, loaded: true }));
+        }
+        toBars(buckets) {
+          const max = Math.max.apply(null, buckets.map((b) => b.count).concat([1]));
+          return buckets.map((b) => ({
+            label: b.label,
+            count: String(b.count),
+            style: { width: Math.round((b.count / max) * 100) + "%" }
+          }));
+        }
+        bucketize(values, buckets) {
+          return buckets.map((bk) => ({
+            label: bk.label,
+            count: values.filter((v) => v >= bk.min && v < bk.max).length
+          }));
+        }
+        renderVals() {
+          const intakes = this.state.intakes;
+          const contracts = [];
+          intakes.forEach((it) => (it.contracts || []).forEach((c) => contracts.push(c)));
+
+          const statuses = ["submitted", "in-review", "archived", "rejected"];
+          const statusBuckets = statuses.map((s) => ({ label: s, count: intakes.filter((it) => it.status === s).length }));
+
+          const perIntakeLabels = ["0", "1", "2", "3", "4+"];
+          const perIntakeBuckets = perIntakeLabels.map((lbl, i) => ({
+            label: lbl + (lbl === "1" ? " contract" : " contracts"),
+            count: intakes.filter((it) => {
+              const n = (it.contracts || []).length;
+              return i < 4 ? n === i : n >= 4;
+            }).length
+          }));
+
+          const latencies = contracts.map((c) => c.latency_ms);
+          const latencyBuckets = this.bucketize(latencies, [
+            { label: "250 ms and under", min: 0, max: 251 },
+            { label: "251 to 500 ms", min: 251, max: 501 },
+            { label: "501 to 1000 ms", min: 501, max: 1001 },
+            { label: "Over 1000 ms", min: 1001, max: Infinity }
+          ]);
+
+          const ucrs = contracts.map((c) => c.ucr);
+          const ucrBuckets = this.bucketize(ucrs, [
+            { label: "Under 0.90", min: 0, max: 0.9 },
+            { label: "0.90 to 0.95", min: 0.9, max: 0.95 },
+            { label: "0.95 to 0.99", min: 0.95, max: 0.99 },
+            { label: "0.99 and above", min: 0.99, max: 1.01 }
+          ]);
+
+          const charts = intakes.length === 0 ? [] : [
+            { title: "Intakes by status", subtitle: intakes.length + " intakes total", bars: this.toBars(statusBuckets) },
+            { title: "Contracts per intake", subtitle: contracts.length + " contracts across all intakes", bars: this.toBars(perIntakeBuckets) },
+            { title: "Latency guarantee distribution", subtitle: "All contracts, by guaranteed response time", bars: this.toBars(latencyBuckets) },
+            { title: "UCR guarantee distribution", subtitle: "All contracts, by guaranteed resolution rate", bars: this.toBars(ucrBuckets) }
+          ];
+
+          return {
+            offline: this.state.offline,
+            empty: this.state.loaded && intakes.length === 0,
+            charts: charts
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

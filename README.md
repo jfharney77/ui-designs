@@ -9,6 +9,16 @@ idea to a committed delivery path, styled after Dell Technologies Support:
 4. **Spec Design** — one or more agent contracts (name, description, latency_ms, ucr)
 5. **Path Decision** — score build / buy / extend / pilot, pick one, submit
 
+## Canonical copy
+
+This repo is the canonical Agent Intake. `/home/john/fable5/intake` is an older
+copy of the same wizard built from the same design handoff; its original handoff
+(`_source/`: the `.pptx`, the `.zip`, and the unpacked files) now lives in
+`agent-intake/_source/`, and its start scripts were already identical to
+`agent-intake/`'s. Retiring `intake` to a pointer, and porting the work done
+there since the copy (server-side gates, server drafts, import validation, and
+their tests), is listed in `DEFERRED_ACTIONS.md`. Do not add features to `intake`.
+
 ## Target
 
 One React frontend and one backend:

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .muted{color:#636363}
+          .grid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 0.6fr;gap:12px;align-items:center;max-width:640px}
+          .hdr{font-size:14px;font-weight:700;color:#161616}
+          .pathLbl{font-size:14px;color:#161616}
+          .cell{width:100%;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:8px 10px;font-size:14px;color:#161616;background:#FFFFFF}
+          .cell:focus{outline:none;border-color:#0672CB}
+          .total{font-size:14px;color:#161616}
+          .lbl{font-size:14px;color:#161616;display:block;margin-bottom:6px}
+          .inp{width:100%;max-width:640px;box-sizing:border-box;border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;background:#FFFFFF}
+          .inp:focus{outline:none;border-color:#0672CB}
+        </style>
+      </helmet>
+
+      <div class="fx col" style="gap:28px;max-width:640px" data-screen-label="Path Decision">
+
+        <div class="fx col gap12">
+          <div style="font-size:16px;font-weight:700">Score the candidate paths</div>
+          <div class="muted" style="font-size:14px;line-height:1.5">Score each path from 1 to 5 per criterion. Risk is scored so that higher means lower risk.</div>
+          <div class="grid">
+            <div class="hdr">Path</div>
+            <div class="hdr">Cost</div>
+            <div class="hdr">Time to value</div>
+            <div class="hdr">Risk</div>
+            <div class="hdr">Total</div>
+            <sc-for list="{{ pathRows }}" as="r" hint-placeholder-count="4">
+              <div class="pathLbl">{{ r.label }}</div>
+              <select class="cell" value="{{ r.cost }}" onChange="{{ r.onCost }}">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+              <select class="cell" value="{{ r.time }}" onChange="{{ r.onTime }}">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+              <select class="cell" value="{{ r.risk }}" onChange="{{ r.onRisk }}">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+              <div class="total">{{ r.total }}</div>
+            </sc-for>
+          </div>
+          <div class="muted" style="font-size:14px">{{ suggestion }}</div>
+        </div>
+
+        <div class="fx col gap16">
+          <div>
+            <label class="lbl">Delivery path</label>
+            <select class="inp" style="max-width:280px" value="{{ chosenPath }}" onChange="{{ setPath }}">
+              <option value="">Select a path</option>
+              <option value="build">Build</option>
+              <option value="buy">Buy</option>
+              <option value="extend">Extend</option>
+              <option value="pilot">Pilot</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Justification</label>
+            <textarea class="inp" rows="4" value="{{ justification }}" onChange="{{ setJustification }}"></textarea>
+            <div class="muted" style="font-size:13px;margin-top:4px">Required before the intake can be submitted.</div>
+          </div>
+        </div>
+
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          const v = (props && props.value) || {};
+          const defScore = () => ({ cost: 3, time_to_value: 3, risk: 3 });
+          const s = v.scores || {};
+          this.paths = ["build", "buy", "extend", "pilot"];
+          this.labels = { build: "Build", buy: "Buy", extend: "Extend", pilot: "Pilot" };
+          const scores = {};
+          this.paths.forEach((p) => { scores[p] = s[p] ? { cost: s[p].cost, time_to_value: s[p].time_to_value, risk: s[p].risk } : defScore(); });
+          this.state = {
+            scores: scores,
+            chosen_path: v.chosen_path || "",
+            justification: v.justification || ""
+          };
+        }
+        emit(next) {
+          const onchange = this.props.onchange ?? ((d) => console.info("pathdecision:change", d));
+          const st = Object.assign({}, this.state, next);
+          const decided = st.chosen_path !== "" && st.justification.trim() !== "";
+          onchange({ scores: st.scores, chosen_path: st.chosen_path, justification: st.justification.trim(), decided: decided });
+        }
+        setScore(path, key, e) {
+          const val = parseInt(e.target.value, 10);
+          const scores = Object.assign({}, this.state.scores);
+          scores[path] = Object.assign({}, scores[path]);
+          scores[path][key] = val;
+          this.setState({ scores: scores });
+          this.emit({ scores: scores });
+        }
+        renderVals() {
+          const st = this.state;
+          const totals = {};
+          this.paths.forEach((p) => { const s = st.scores[p]; totals[p] = s.cost + s.time_to_value + s.risk; });
+          const best = this.paths.reduce((a, b) => (totals[b] > totals[a] ? b : a), this.paths[0]);
+          const pathRows = this.paths.map((p) => ({
+            label: this.labels[p],
+            cost: String(st.scores[p].cost),
+            time: String(st.scores[p].time_to_value),
+            risk: String(st.scores[p].risk),
+            total: String(totals[p]),
+            onCost: (e) => this.setScore(p, "cost", e),
+            onTime: (e) => this.setScore(p, "time_to_value", e),
+            onRisk: (e) => this.setScore(p, "risk", e)
+          }));
+          return {
+            pathRows: pathRows,
+            suggestion: "Highest score: " + this.labels[best] + ".",
+            chosenPath: st.chosen_path,
+            justification: st.justification,
+            setPath: (e) => { this.setState({ chosen_path: e.target.value }); this.emit({ chosen_path: e.target.value }); },
+            setJustification: (e) => { this.setState({ justification: e.target.value }); this.emit({ justification: e.target.value }); }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

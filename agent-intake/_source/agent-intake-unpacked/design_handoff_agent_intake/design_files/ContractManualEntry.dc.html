@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <style>
+          body{margin:0;background:#FFFFFF;color:#161616;font-family:"Roboto","Helvetica Neue",Arial,sans-serif}
+          button,input,select,textarea{font-family:inherit}
+          .lbl{font-size:14px;color:#161616;font-weight:400}
+          .inp{border:1px solid #D2D2D2;border-radius:2px;padding:10px 12px;font-size:14px;color:#161616;background:#FFFFFF;width:100%;box-sizing:border-box}
+          .inp:focus{outline:none;border-color:#0672CB}
+          .helper{font-size:13px;color:#636363}
+          .errLine{font-size:14px;color:#CE1126;line-height:1.5}
+          .btnPrimary{background:#0672CB;color:#FFFFFF;border:1px solid #0672CB;border-radius:2px;font-size:14px;font-weight:700;padding:12px 24px;cursor:pointer}
+          .btnPrimary:hover{background:#0059A8;border-color:#0059A8}
+          .btnSecondary{background:#FFFFFF;color:#0672CB;border:1px solid #0672CB;border-radius:2px;font-size:14px;font-weight:700;padding:12px 24px;cursor:pointer}
+          .btnSecondary:hover{background:#EBF5FC}
+        </style>
+      </helmet>
+
+      <div class="fx col gap16" style="max-width:560px" data-screen-label="Manual contract entry">
+        <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+          <div class="lbl">Editing: {{ initialName }}</div>
+        </sc-if>
+        <sc-if value="{{ notEdit }}" hint-placeholder-val="{{ true }}">
+          <div class="fx col gap4">
+            <label class="lbl" for="cme-template">Start from a template</label>
+            <select class="inp" id="cme-template" value="{{ selectedTemplate }}" onChange="{{ onTemplate }}">
+              <option value="">Start from blank</option>
+              <sc-for list="{{ templateOptions }}" as="t" hint-placeholder-count="5">
+                <option value="{{ t.id }}">{{ t.label }}</option>
+              </sc-for>
+            </select>
+            <sc-if value="{{ hasTemplateDesc }}" hint-placeholder-val="{{ false }}">
+              <div class="helper">{{ templateDesc }}</div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-name">Name</label>
+          <input class="inp" id="cme-name" type="text" value="{{ name }}" onChange="{{ onName }}" />
+        </div>
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-desc">Description</label>
+          <textarea class="inp" id="cme-desc" rows="3" value="{{ description }}" onChange="{{ onDescription }}"></textarea>
+        </div>
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-latency">Latency guarantee (ms)</label>
+          <input class="inp" id="cme-latency" type="number" min="1" value="{{ latency }}" onChange="{{ onLatency }}" />
+        </div>
+        <div class="fx col gap4">
+          <label class="lbl" for="cme-ucr">UCR guarantee</label>
+          <input class="inp" id="cme-ucr" type="number" min="0" max="1" step="0.01" value="{{ ucr }}" onChange="{{ onUcr }}" />
+          <div class="helper">Fraction between 0 and 1</div>
+        </div>
+        <sc-if value="{{ hasDerived }}" hint-placeholder-val="{{ false }}">
+          <div class="fx col gap4">
+            <div class="helper">{{ derivedCommit }}</div>
+            <div class="helper">{{ derivedFollowup }}</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasErrors }}" hint-placeholder-val="{{ false }}">
+          <div class="fx col gap4">
+            <sc-for list="{{ errors }}" as="err">
+              <div class="errLine">{{ err }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div class="fx ac gap12">
+          <button class="btnPrimary" onClick="{{ submit }}">{{ submitLabel }}</button>
+          <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+            <button class="btnSecondary" onClick="{{ cancel }}">Cancel</button>
+          </sc-if>
+        </div>
+      </div>
+    </x-dc>
+
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{}'
+    >
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          this.templates = [
+            { id: "triage", label: "Triage agent", name: "Triage Agent", description: "Routes inbound items to the right queue.", latency: "800", ucr: "0.95" },
+            { id: "summarization", label: "Summarization agent", name: "Summarization Agent", description: "Condenses documents and threads into short summaries.", latency: "3000", ucr: "0.9" },
+            { id: "retrieval", label: "Retrieval agent", name: "Retrieval Agent", description: "Answers questions from a knowledge base.", latency: "1500", ucr: "0.92" },
+            { id: "escalation", label: "Escalation agent", name: "Escalation Agent", description: "Detects cases that need a human and hands them off.", latency: "500", ucr: "0.99" },
+            { id: "monitoring", label: "Monitoring agent", name: "Monitoring Agent", description: "Watches event streams and raises alerts.", latency: "1000", ucr: "0.97" }
+          ];
+          this.state = Object.assign({ selectedTemplate: "", errors: [] }, this.fieldsFrom(props.initial));
+        }
+        fieldsFrom(initial) {
+          if (initial && typeof initial === "object") {
+            return {
+              name: String(initial.name ?? ""),
+              description: String(initial.description ?? ""),
+              latency: initial.latency_ms === undefined ? "" : String(initial.latency_ms),
+              ucr: initial.ucr === undefined ? "" : String(initial.ucr)
+            };
+          }
+          return { name: "", description: "", latency: "", ucr: "" };
+        }
+        componentDidUpdate(prevProps) {
+          if (prevProps.resetkey !== this.props.resetkey) {
+            this.setState(Object.assign({ selectedTemplate: "", errors: [] }, this.fieldsFrom(this.props.initial)));
+          }
+        }
+        renderVals() {
+          const isEdit = !!this.props.initial;
+          const tpl = this.templates.find((t) => t.id === this.state.selectedTemplate);
+          const lms = Number(this.state.latency);
+          const u = Number(this.state.ucr);
+          const validLat = this.state.latency !== "" && isFinite(lms) && lms > 0;
+          const validUcr = this.state.ucr !== "" && isFinite(u) && u >= 0 && u <= 1;
+          let derivedCommit = "";
+          let derivedFollowup = "";
+          if (validLat && validUcr) {
+            const latTxt = lms < 1000 ? lms + " ms" : Math.round(lms / 100) / 10 + " s";
+            const pct = Math.round(u * 10000) / 100;
+            const unresolved = Math.round((1 - u) * 1000);
+            derivedCommit = "This contract commits to responding within " + latTxt + " and resolving " + pct + "% of cases without human help.";
+            derivedFollowup = unresolved === 0
+              ? "No cases per 1,000 are expected to need human follow-up."
+              : "Up to " + unresolved + (unresolved === 1 ? " case" : " cases") + " per 1,000 may need human follow-up.";
+          }
+          return {
+            name: this.state.name,
+            description: this.state.description,
+            latency: this.state.latency,
+            ucr: this.state.ucr,
+            errors: this.state.errors,
+            hasErrors: this.state.errors.length > 0,
+            isEdit: isEdit,
+            notEdit: !isEdit,
+            initialName: isEdit ? String(this.props.initial.name ?? "") : "",
+            submitLabel: isEdit ? "Save changes" : "Add contract",
+            selectedTemplate: this.state.selectedTemplate,
+            templateOptions: this.templates.map((t) => ({ id: t.id, label: t.label })),
+            hasTemplateDesc: !!tpl,
+            templateDesc: tpl ? tpl.description : "",
+            hasDerived: derivedCommit !== "",
+            derivedCommit: derivedCommit,
+            derivedFollowup: derivedFollowup,
+            onName: (e) => this.setState({ name: e.target.value }),
+            onDescription: (e) => this.setState({ description: e.target.value }),
+            onLatency: (e) => this.setState({ latency: e.target.value }),
+            onUcr: (e) => this.setState({ ucr: e.target.value }),
+            onTemplate: (e) => {
+              const id = e.target.value;
+              if (id === "") {
+                this.setState({ selectedTemplate: "", name: "", description: "", latency: "", ucr: "" });
+                return;
+              }
+              const t = this.templates.find((x) => x.id === id);
+              if (t) {
+                this.setState({ selectedTemplate: id, name: t.name, description: t.description, latency: t.latency, ucr: t.ucr });
+              }
+            },
+            cancel: () => {
+              const oncancel = this.props.oncancel ?? (() => console.info("contract:cancel"));
+              oncancel();
+            },
+            submit: () => {
+              const errors = [];
+              const name = this.state.name.trim();
+              const description = this.state.description.trim();
+              const latency_ms = Number(this.state.latency);
+              const ucr = Number(this.state.ucr);
+              if (name === "") {
+                errors.push("Name is required.");
+              }
+              if (description === "") {
+                errors.push("Description is required.");
+              }
+              if (this.state.latency === "" || !isFinite(latency_ms) || latency_ms <= 0) {
+                errors.push("Latency guarantee must be a number greater than 0.");
+              }
+              if (this.state.ucr === "" || !isFinite(ucr) || ucr < 0 || ucr > 1) {
+                errors.push("UCR guarantee must be a number between 0 and 1.");
+              }
+              if (errors.length > 0) {
+                this.setState({ errors: errors });
+                return;
+              }
+              const contract = { name: name, description: description, latency_ms: latency_ms, ucr: ucr };
+              if (isEdit) {
+                const onsave = this.props.onsave ?? ((c) => console.info("contract:save", c));
+                onsave(contract);
+                this.setState({ errors: [] });
+              } else {
+                const onadd = this.props.onadd ?? ((c) => console.info("contract:add", c));
+                onadd(contract);
+                this.setState({ name: "", description: "", latency: "", ucr: "", selectedTemplate: "", errors: [] });
+              }
+            }
+          };
+        }
+      }
+    </script>
+  </body>
+</html>
