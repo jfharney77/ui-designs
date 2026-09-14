@@ -1,5 +1,9 @@
 # Ideation Canvas
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `IdeationCanvas.jsx`.
+
 ## Summary
 Replace Step 1's placeholder zone with a structured form that captures the raw idea: the problem, the opportunity, and why an agent is the right shape for it. The intake record starts with substance instead of an empty checkpoint the user clicks through.
 

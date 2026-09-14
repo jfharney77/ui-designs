@@ -1,5 +1,9 @@
 # Contract Edit In Place
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** Edit on each contract row, edit mode in `ContractManualEntry.jsx`.
+
 ## Summary
 Let users edit a contract already in the Step 4 list instead of deleting and re-entering it. The list row gains an Edit button that loads the contract into the manual entry form in an edit mode; saving replaces the original entry in place.
 

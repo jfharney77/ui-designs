@@ -1,5 +1,9 @@
 # Intake Archive Search
 
+- **Status:** later
+- **Depends on:** intake-dashboard
+- **Built so far:** nothing.
+
 ## Summary
 Plain filtering over submitted intakes on the dashboard: a text search plus status and date filters that narrow the list as you type. Finds a known record fast — distinct from similar-intake-search.md, which is semantic discovery of related work.
 

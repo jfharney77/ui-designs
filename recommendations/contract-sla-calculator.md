@@ -1,5 +1,9 @@
 # Contract SLA Calculator
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** derived figures in `ContractManualEntry.jsx`.
+
 ## Summary
 Live, read-only derived figures in the manual entry form that translate `latency_ms` and `ucr` into plain terms as the user types: a human-readable response time, the resolved-cases percentage, and the number of cases per 1,000 that may need human follow-up. Guarantee aggressiveness becomes visible before the contract is added.
 

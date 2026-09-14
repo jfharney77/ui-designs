@@ -1,5 +1,9 @@
 # Widget Chat Search
 
+- **Status:** dropped
+- **Depends on:** none
+- **Built so far:** `.dc.html` prototype only; same reason as widget-gallery-previews.
+
 ## Summary
 The Widget Explorer's search box gains an assistant mode: typing still filters the widget list instantly, and pressing Enter also asks the AI service for a suggestion, shown as one muted paragraph under the box. Users who describe a need in plain language get pointed toward the right widget.
 

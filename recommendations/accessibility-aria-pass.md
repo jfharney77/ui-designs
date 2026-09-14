@@ -1,5 +1,9 @@
 # Accessibility ARIA Pass
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** stepper list with `aria-current`, `role="alert"` errors, labelled controls in `App.jsx`.
+
 ## Summary
 A page-level accessibility pass on the intake wizard: the stepper becomes a navigable list with the current step announced, errors are announced as alerts, and ambiguous controls get accessible names. Screen-reader users can follow where they are in the flow and why a Continue was refused.
 

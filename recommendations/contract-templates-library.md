@@ -1,5 +1,9 @@
 # Contract Templates Library
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** template select in `ContractManualEntry.jsx`.
+
 ## Summary
 A library of predefined contract templates for common agent archetypes (triage, summarization, retrieval, escalation, monitoring) that prefill the manual entry form with sensible defaults. Users start from a vetted baseline instead of a blank form, which speeds up entry and nudges guarantees toward realistic values.
 

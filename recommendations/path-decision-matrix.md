@@ -1,5 +1,9 @@
 # Path Decision Matrix
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `PathDecision.jsx`; the justification gate is enforced server-side.
+
 ## Summary
 Build out Step 5 (Path Decision) as a small decision matrix: score the candidate delivery paths against fixed criteria, then record a final path choice with a written justification. Submit is gated on a recorded decision, so every completed intake ends with an explicit, explained commitment.
 

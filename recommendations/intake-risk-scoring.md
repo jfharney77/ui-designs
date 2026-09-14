@@ -1,5 +1,9 @@
 # Intake Risk Scoring
 
+- **Status:** later
+- **Depends on:** none
+- **Built so far:** backend only: `POST /api/ai/risk` (rules plus optional model flags). Missing: flags on step 3.
+
 ## Summary
 An automated risk read on a proposal — feasibility of the described agent and aggressiveness of its contract guarantees — rendered as explainable flags on the Exec Sign-off step. Executives approve with a structured risk picture instead of prose alone.
 

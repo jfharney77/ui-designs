@@ -1,5 +1,9 @@
 # Similar Intake Search
 
+- **Status:** later
+- **Depends on:** intake-backend-api
+- **Built so far:** backend only: `POST /api/ai/similar` (TF-IDF, not semantic). Missing: the client panel.
+
 ## Summary
 Semantic search over past submitted intakes that surfaces likely duplicates and prior art while a new intake is being written. Submitters and reviewers see related work before effort is spent, instead of discovering overlap at exec sign-off or later.
 

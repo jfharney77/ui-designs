@@ -1,5 +1,9 @@
 # Intake Dashboard
 
+- **Status:** next (4 of 5)
+- **Depends on:** auth-and-roles, intake-status-workflow
+- **Built so far:** nothing in React; a `.dc.html` prototype exists in `agent-intake/design_reference/Intake Dashboard.dc.html`. The list and detail endpoints exist.
+
 ## Summary
 A read-only page listing every submitted intake with its status, progress, and contract count, with drill-down into the full record. Gives approvers and admins one place to see what's in the pipeline.
 

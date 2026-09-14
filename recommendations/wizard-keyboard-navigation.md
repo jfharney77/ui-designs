@@ -1,5 +1,9 @@
 # Wizard Keyboard Navigation
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** Alt+Arrow handler in `App.jsx`; Continue goes through the server gate check.
+
 ## Summary
 Navigate the intake wizard between steps from the keyboard: Alt+ArrowRight advances (respecting every gate), Alt+ArrowLeft goes back. Power users move through a review or a re-check without reaching for the mouse.
 

@@ -1,5 +1,9 @@
 # Intake Chat Assistant
 
+- **Status:** later
+- **Depends on:** none
+- **Built so far:** backend only: `POST /api/ai/chat`. Missing: the React panel; prototype in `design_reference/ChatAssistant.dc.html`.
+
 ## Summary
 A chat panel inside the intake wizard that interviews the user about their idea and drafts step content — problem statement, opportunity, and use case text — which the user can accept into the active step's form with one click. It turns a blank-page exercise into a guided conversation.
 

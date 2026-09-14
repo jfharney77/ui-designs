@@ -1,5 +1,9 @@
 # Intake Comparison View
 
+- **Status:** later
+- **Depends on:** intake-dashboard
+- **Built so far:** nothing.
+
 ## Summary
 Put two intakes side by side — fields and contracts aligned in two columns — so reviewers can compare a new proposal against a similar or competing one before deciding how to proceed.
 

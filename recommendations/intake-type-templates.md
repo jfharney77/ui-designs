@@ -1,5 +1,9 @@
 # Intake Type Templates
 
+- **Status:** shipped
+- **Depends on:** ideation-canvas
+- **Built so far:** type select and drafts in `App.jsx`; `intake_type` in the payload.
+
 ## Summary
 Step 1 offers a "Start from an intake type" select with a few common agent archetypes (customer-support, internal-tooling, data-processing). Choosing one prefills the ideation fields with a starting draft the user edits freely, and the chosen type is recorded in the intake record for downstream reporting.
 

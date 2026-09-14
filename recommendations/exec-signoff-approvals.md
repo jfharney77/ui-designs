@@ -1,5 +1,9 @@
 # Exec Sign-off Approvals
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `ExecSignoff.jsx`; the approval gate is enforced server-side.
+
 ## Summary
 Give Step 3 a real approval record: one or more named approvers, each with a decision, comment, and timestamp. Continue is gated on at least one approval and no rejections, making the sign-off checkpoint enforceable instead of ceremonial.
 

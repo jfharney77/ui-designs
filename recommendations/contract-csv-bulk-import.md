@@ -1,5 +1,9 @@
 # Contract CSV Bulk Import
 
+- **Status:** shipped
+- **Depends on:** contract-schema-versioning
+- **Built so far:** `ContractCsvImport.jsx`.
+
 ## Summary
 A third entry mode on Step 4 that imports many agent contracts at once from a CSV file or pasted CSV text. It applies the same schema validation as JSON import, reporting problems per row, so teams who track proposed agents in spreadsheets can load them without hand-converting to JSON.
 

@@ -1,5 +1,9 @@
 # Contract Schema Versioning
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `frontend/src/lib/contractSchema.js`. The spec asks for unit tests of migration ordering; there are none.
+
 ## Summary
 Version the agent-contract schema so imports can declare which shape they follow and older exports keep working as the schema evolves. v1 is the current four-field contract; future versions migrate forward automatically on import, and everything downstream sees only the newest shape.
 

@@ -1,5 +1,9 @@
 # Approval Delegation
 
+- **Status:** shipped
+- **Depends on:** exec-signoff-approvals
+- **Built so far:** delegate name and reason in `ExecSignoff.jsx`.
+
 ## Summary
 Let a named approver delegate their exec sign-off to a named delegate, with a reason, recorded alongside the approval itself. The audit trail then shows both who was accountable and who actually decided.
 

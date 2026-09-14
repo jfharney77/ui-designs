@@ -1,5 +1,9 @@
 # Widget Props Playground
 
+- **Status:** dropped
+- **Depends on:** none
+- **Built so far:** `.dc.html` prototype only; same reason as widget-gallery-previews.
+
 ## Summary
 A JSON textarea next to a selected widget in the Widget Explorer lets the user supply prop values and re-mount the widget with them. Component authors and integrators can exercise seeding behavior (prefilled forms, comment lists, contract arrays) without writing a test page.
 

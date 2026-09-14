@@ -1,5 +1,9 @@
 # Intake Review Comments
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `CommentsPanel.jsx`; comments are in the payload and stored.
+
 ## Summary
 Let reviewers attach short comments to any wizard step — who said it, what they said, when. The intake record carries the conversation that shaped it, not just the final field values.
 

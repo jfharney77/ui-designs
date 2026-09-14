@@ -1,5 +1,9 @@
 # Widget Docs Panel
 
+- **Status:** dropped
+- **Depends on:** none
+- **Built so far:** `.dc.html` prototype only; same reason as widget-gallery-previews.
+
 ## Summary
 When a widget is selected in the Widget Explorer, a documentation section renders beneath the live mount: a short usage paragraph and a plain table of the widget's props. Integrators can see how to mount a widget without reading its source.
 

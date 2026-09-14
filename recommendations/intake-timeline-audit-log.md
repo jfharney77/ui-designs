@@ -1,5 +1,9 @@
 # Intake Timeline Audit Log
 
+- **Status:** next (5 of 5)
+- **Depends on:** intake-dashboard, intake-status-workflow
+- **Built so far:** backend only: `audit_events` table, returned by `GET /api/intakes/{id}`. Missing: the timeline in the dashboard detail view.
+
 ## Summary
 A chronological audit trail on each submitted intake: who did what, when — submission, status changes, approvals, edits. Shown as a plain time-ordered list inside the dashboard's detail view so reviewers can reconstruct an intake's history.
 

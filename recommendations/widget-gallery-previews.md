@@ -1,5 +1,9 @@
 # Widget Gallery Previews
 
+- **Status:** dropped
+- **Depends on:** none
+- **Built so far:** `.dc.html` prototype only. The Widget Explorer mounts Claude Design components, which the React rebuild does not ship.
+
 ## Summary
 The Widget Explorer gains a gallery of flat cards, one per registered widget, alongside the existing dropdown. Users can scan every available widget at a glance and click a card to select it, instead of recalling names from a closed dropdown.
 

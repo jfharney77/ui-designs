@@ -1,5 +1,9 @@
 # Auth and Roles
 
+- **Status:** next (1 of 5)
+- **Depends on:** intake-backend-api
+- **Built so far:** backend only: `/api/auth/login`, `/api/auth/me`, three seeded roles, role checks on status and admin routes. Missing: bcrypt, user CRUD, refresh cookie, a working Sign In in the React header, and `POST /api/intakes` still accepts anonymous writes while `DEV_MODE=1` (the default).
+
 ## Summary
 Username/password sign-in with three roles — submitter, approver, admin — so the intake flow can enforce who does what. Approvers act on Exec Sign-off; admins see and manage every intake.
 

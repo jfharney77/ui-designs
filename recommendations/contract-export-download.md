@@ -1,5 +1,9 @@
 # Contract Export Download
 
+- **Status:** later
+- **Depends on:** none
+- **Built so far:** Step 4 contract download (`ContractExport.jsx`). Missing: full-record export from the confirmation screen.
+
 ## Summary
 One-click export of the defined agent contracts as a .json file from Step 4, and export of the full intake record from the confirmation screen after submit. Exports round-trip through the existing JSON import, so contracts can be saved, shared, and reloaded into another intake.
 

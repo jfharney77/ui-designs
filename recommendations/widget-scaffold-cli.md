@@ -1,5 +1,9 @@
 # Widget Scaffold CLI
 
+- **Status:** dropped
+- **Depends on:** none
+- **Built so far:** `design_reference/new-widget.py` exists, but it generates `.dc.html` files the app no longer uses.
+
 ## Summary
 A small command-line script, `agent-intake/new-widget.py`, generates a new widget file with the project's canonical Design Components skeleton: `python3 new-widget.py MyWidget` creates `MyWidget.dc.html` ready to render and to register in the Widget Explorer.
 

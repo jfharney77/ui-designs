@@ -1,5 +1,9 @@
 # Unsaved Changes Warning
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `beforeunload` guard in `App.jsx`.
+
 ## Summary
 Warn the user before they leave or reload the intake wizard while an intake is in progress, so a stray tab close doesn't silently drop work. With draft autosave in place this is a refresh-safety net rather than the primary protection.
 

@@ -1,5 +1,9 @@
 # Intake Analytics Charts
 
+- **Status:** later
+- **Depends on:** intake-dashboard, intake-status-workflow
+- **Built so far:** nothing in React; prototype in `design_reference/Intake Analytics.dc.html`.
+
 ## Summary
 A read-only analytics page with a handful of simple charts over submitted intakes: volume by status, contracts per intake, and distributions of the contract guarantees. Gives owners a quick read on pipeline health and how aggressive proposed guarantees are.
 

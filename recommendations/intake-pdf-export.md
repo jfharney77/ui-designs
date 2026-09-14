@@ -1,5 +1,9 @@
 # Intake PDF Export
 
+- **Status:** later
+- **Depends on:** intake-backend-api, auth-and-roles
+- **Built so far:** print stylesheet (`noPrint`, `@media print`) and server HTML at `/api/intakes/{id}/print`. Missing: a print button and the PDF endpoint.
+
 ## Summary
 A printable, archivable record of a submitted intake — the five checkpoints, the agent contracts, and the submission metadata — produced first via a print stylesheet, later via server-side rendering. Gives sign-off a document trail.
 

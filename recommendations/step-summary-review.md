@@ -1,5 +1,9 @@
 # Step Summary Review
 
+- **Status:** shipped
+- **Depends on:** ideation-canvas, stakeholder-alignment-matrix, exec-signoff-approvals
+- **Built so far:** review rows at the top of step 5 in `App.jsx`.
+
 ## Summary
 Step 5 opens with a read-only summary of the entire intake — ideation fields, stakeholder readiness, approval outcome, and the contract list — so the submitter reviews the whole record in one place before choosing a delivery path and submitting. Errors of omission surface at the last human checkpoint instead of after submission.
 

@@ -1,5 +1,9 @@
 # Submission Notifications
 
+- **Status:** later
+- **Depends on:** intake-backend-api, auth-and-roles
+- **Built so far:** backend only: targets, job queue with backoff, HMAC webhooks, log-only email. Missing: the admin UI.
+
 ## Summary
 When an intake is submitted, stakeholders get notified automatically — email for people, webhooks for systems — with the intake summary and its agent contracts. Nobody has to poll the dashboard to learn a proposal is waiting.
 

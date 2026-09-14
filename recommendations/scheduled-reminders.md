@@ -1,5 +1,9 @@
 # Scheduled Reminders
 
+- **Status:** shipped
+- **Depends on:** submission-notifications, intake-status-workflow
+- **Built so far:** `backend/reminders.py` sweep with audit events and notifications.
+
 ## Summary
 A background task nudges approvers and stakeholders when an intake sits in the same status too long. Proposals stop silently stalling between submission and executive sign-off.
 

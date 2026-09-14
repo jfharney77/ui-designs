@@ -1,5 +1,9 @@
 # Responsive Mobile Layout
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** 760px media block in `styles.css`.
+
 ## Summary
 Make the intake wizard usable on narrow viewports: the stepper wraps instead of crushing, the card and typography scale down, and footer actions become full-width. An approver can review and sign off from a phone.
 

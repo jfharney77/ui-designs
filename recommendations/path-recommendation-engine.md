@@ -1,5 +1,9 @@
 # Path Recommendation Engine
 
+- **Status:** later
+- **Depends on:** intake-risk-scoring
+- **Built so far:** backend only: `POST /api/ai/path`. Missing: pre-selection in step 5.
+
 ## Summary
 At step 5, recommend a delivery path for the specified agent(s) — with a written rationale — computed from everything the intake has gathered: step text, contracts, and risk flags. The user sees a defensible starting position instead of an unassisted decision, and can override it freely.
 

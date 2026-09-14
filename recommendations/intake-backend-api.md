@@ -1,5 +1,9 @@
 # Intake Backend API
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `backend/` persists the full wizard payload to SQLite; the wizard POSTs on submit.
+
 ## Summary
 A small FastAPI service that persists submitted intakes so they survive page reloads and can be reviewed later. The static wizard stays exactly as it is; a thin script posts the `intake:submitted` payload to the API.
 

@@ -1,5 +1,9 @@
 # Stakeholder Alignment Matrix
 
+- **Status:** shipped
+- **Depends on:** none
+- **Built so far:** `StakeholderMatrix.jsx`; the blocker gate is enforced server-side.
+
 ## Summary
 Build out Step 2 (Assess & Align) with a roster of named stakeholders, each recording a role and a stance on the proposal. A readiness summary shows at a glance whether the intake is aligned enough to move toward sign-off.
 

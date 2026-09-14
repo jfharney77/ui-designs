@@ -1,5 +1,9 @@
 # Intake Drafts Persistence
 
+- **Status:** next (3 of 5)
+- **Depends on:** auth-and-roles, intake-status-workflow
+- **Built so far:** one unnamed draft autosaved to localStorage (`agent-intake:draft:v1`) with a restore note and Discard. Missing: named, multiple drafts and the resume strip. Once users exist, drafts should be stored per user on the server, not only in the browser.
+
 ## Summary
 Persist in-progress intakes to localStorage so a refresh or accidental tab close no longer loses everything. Users can name a draft, resume it on load, keep several drafts side by side, and trust that submitting clears the active one.
 

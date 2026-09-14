@@ -152,6 +152,6 @@ RUN_OLLAMA_TESTS=1 python3 -m pytest backend/tests/test_ai.py
 
 ## Roadmap
 
-`recommendations/` holds 40 one-page feature specs. A fast first pass of many
-of them exists in the code; do not treat a spec as done until the end-to-end
-behavior matches its text.
+`recommendations/` holds 40 one-page feature specs, each marked `next`, `later`,
+`shipped`, or `dropped`, with its dependencies and what is built so far.
+[`ROADMAP.md`](ROADMAP.md) lists the five `next` items in dependency order.

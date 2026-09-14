@@ -1,5 +1,9 @@
 # Contract Autogeneration
 
+- **Status:** later
+- **Depends on:** intake-chat-assistant
+- **Built so far:** backend only: `POST /api/ai/contracts/suggest`. Missing: the review list in step 4.
+
 ## Summary
 Generate draft agent contracts from the descriptions written in steps 1 and 2, so the user arrives at step 4 with proposed contracts to review instead of an empty list. Each draft must be explicitly accepted before it counts toward the step 4 gate.
 

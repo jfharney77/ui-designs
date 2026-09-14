@@ -1,5 +1,9 @@
 # Intake Status Workflow
 
+- **Status:** next (2 of 5)
+- **Depends on:** auth-and-roles
+- **Built so far:** backend only: transition graph, role gates, 409/403, audit events, `include_archived`. Missing: the API does not return the legal next transitions, and no UI renders them.
+
 ## Summary
 Submitted intakes gain a lifecycle beyond "submitted": in-review, approved, rejected, archived. Status changes are role-gated and audited, so an intake's position in the governance process is always visible and attributable.
 
