@@ -1,0 +1,8 @@
+# Test dependencies for all three FastAPI services (see pytest.ini).
+# Runtime deps come from each service's own requirements.txt.
+pytest>=8
+httpx>=0.27
+fastapi>=0.110
+pydantic>=2.6
+PyJWT>=2.8
+python-dotenv>=1.0

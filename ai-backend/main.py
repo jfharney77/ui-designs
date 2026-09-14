@@ -2,11 +2,20 @@
 
 Implements five recommendations/ specs as one FastAPI app on port 8600:
 chat assistant, contract autogeneration, similar-intake search,
-risk scoring, and path recommendation. Works fully without an
-ANTHROPIC_API_KEY via deterministic stubs (responses carry
-source: "stub" | "model")."""
+risk scoring, and path recommendation. Works fully offline via
+deterministic stubs; with ANTHROPIC_API_KEY or a reachable Ollama
+server (OLLAMA_BASE_URL) it upgrades to real model calls — see
+llm.py for the AI_PROVIDER selection rules. Responses carry
+source: "stub" | "model"."""
 
 import logging
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent / ".env")
+except ImportError:  # python-dotenv is optional; env vars still work
+    pass
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,7 +43,7 @@ app.add_middleware(
 
 @app.get("/api/ai/health")
 def health():
-    return {"status": "ok", "model_available": llm.available()}
+    return {"status": "ok", "model_available": llm.available(), "provider": llm.provider()}
 
 
 @app.post("/api/ai/chat", response_model=ChatResponse)

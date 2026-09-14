@@ -1,5 +1,7 @@
 fastapi>=0.115
 uvicorn>=0.30
 pydantic>=2.7
-# optional: enables model-backed responses when ANTHROPIC_API_KEY is set
+# loads ai-backend/.env (OLLAMA_BASE_URL etc.) at startup
+python-dotenv>=1.0
+# optional: enables Anthropic-backed responses when ANTHROPIC_API_KEY is set
 anthropic>=0.40
