@@ -1,35 +1,43 @@
 # ui-designs — project notes
 
-Design/prototype repo for the **Agent Intake** app (a 5-step human-in-the-loop
-wizard: Ideate → Assess & Align → Exec Sign-off → Spec Design → Path Decision).
-Frontend is static Claude Design Components (`.dc.html`) under `agent-intake/`,
-mirrored in Claude Design project `7225a50c-126e-4384-aee1-eedc6952c082`. Two
-additive FastAPI services: `backend/` (port 8500) and `ai-backend/` (port 8600).
+Canonical home of the **Agent Intake** app (a 5-step human-in-the-loop wizard:
+Ideate → Assess & Align → Exec Sign-off → Spec Design → Path Decision).
+`/home/john/fable5/intake` is an older duplicate; do not add features there.
 
-Conventions: Dell Support styling (flat white, Dell blue `#0672CB`, gray
-`#D2D2D2` borders, Roboto, 2–4px radii; no eyebrows, numbering, divider lines,
-highlighted text/pills, serif fonts, or icons). `.dc.html` files need `./support.js`;
-`dc-import` children only load over HTTP, not `file://`. Page-level button classes
-are `wzBtn*` (child helmet styles clobber generic names like `.btn`). Runtime gap
-atomics stop at `gap24` — define larger gaps yourself.
+- Frontend: `agent-intake/frontend/` (React + Vite, port 5173)
+- Backend: `backend/` (FastAPI + SQLite, port 8500), including the AI routes
+  under `/api/ai/*`. It is the only backend; `agent-intake/backend/` and
+  `ai-backend/` are superseded leftovers (see `DEFERRED_ACTIONS.md`).
+- Spec: `agent-intake/design_reference/` (`.dc.html` prototypes, mirrored in
+  Claude Design project `7225a50c-126e-4384-aee1-eedc6952c082`) and
+  `agent-intake/_source/` (the original handoff)
+- Gates: decided only by `backend/gates.py`; the wizard asks
+  `POST /api/intakes/check` before advancing. Never re-implement a gate in React.
 
-## ⏭ NEXT SESSION — implement / review the recommendations
+## Styling
 
-`recommendations/` holds **40 feature specs** (one idea each). A first fan-out
-implementation already exists across `agent-intake/`, `backend/`, and `ai-backend/`,
-but it was built fast by parallel subagents — the task now is a **proper
-implementation + verification + hardening pass**: run each surface end-to-end,
-confirm it matches its spec, fix gaps, and tighten anything the quick pass left
-rough. Work through them by group (specs are the source of truth in `recommendations/*.md`):
+The Dell Support conventions are mechanical now:
 
-- **Wizard step content** — ideation-canvas, intake-type-templates, stakeholder-alignment-matrix, exec-signoff-approvals, approval-delegation, path-decision-matrix, step-summary-review, intake-review-comments
-- **Agent contracts (Step 4)** — contract-templates-library, contract-csv-bulk-import, contract-edit-in-place, contract-schema-versioning, contract-export-download, contract-sla-calculator
-- **Persistence / backend / governance** — intake-backend-api, auth-and-roles, intake-status-workflow, intake-timeline-audit-log, submission-notifications, scheduled-reminders, intake-drafts-persistence, unsaved-changes-warning
-- **Reporting & discovery** — intake-dashboard, intake-analytics-charts, intake-comparison-view, intake-archive-search, intake-pdf-export
-- **AI-assisted (backend proxy, human approves)** — intake-chat-assistant, contract-autogeneration, similar-intake-search, intake-risk-scoring, path-recommendation-engine
-- **Widget Explorer platform** — widget-gallery-previews, widget-docs-panel, widget-props-playground, widget-chat-search, widget-scaffold-cli
-- **Wizard UX polish** — wizard-keyboard-navigation, responsive-mobile-layout, accessibility-aria-pass
+- Tokens: `agent-intake/frontend/src/tokens.css` (colors, font stack, radii,
+  gap scale). No raw colors anywhere else.
+- Lint: `npm run lint:design` in `agent-intake/frontend` (rules in
+  `scripts/lint-design.mjs`, each with its reason). CI runs it.
 
-To run locally: `cd agent-intake && python3 -m http.server 8000`; `backend/run.sh`
-and `ai-backend/run.sh` for the services (both work without an API key — ai-backend
-falls back to deterministic stubs unless `ANTHROPIC_API_KEY` is set).
+Two gotchas the lint cannot explain on its own:
+
+- Page-level button classes are `wzBtn*` because child helmet styles in the
+  Claude Design runtime clobber generic names like `.btn`. The lint bans `.btn`;
+  this is why.
+- `.dc.html` files need `./support.js`, and `dc-import` children only load over
+  HTTP, not `file://`: `cd agent-intake/design_reference && python3 -m http.server 8000`.
+
+## Next
+
+`ROADMAP.md` lists the five `next` recommendations in dependency order. Each file
+in `recommendations/` has a status, its dependencies, and what is built so far.
+Verify end-to-end behavior against the spec text before marking one `shipped`.
+
+## Run and test
+
+`agent-intake/start_all.sh` (backend + frontend), `agent-intake/stop_all.sh`.
+`python3 -m pytest` from the repo root runs the backend suite offline.

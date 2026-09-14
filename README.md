@@ -135,6 +135,16 @@ Stubbed or dev-grade:
 - `backend` email notifications only log; webhooks are real (HMAC-signed)
 - No production auth: DEV_MODE writes act as a built-in admin
 
+## Styling
+
+Dell Support tokens (colors, font stack, radii, gap scale) live in
+`agent-intake/frontend/src/tokens.css`. `npm run lint:design` in
+`agent-intake/frontend` fails on raw colors outside that file, radii outside
+0/2-4px/tokens, serif stacks, eyebrows, step numbering, dividers, highlights,
+pills, icons, generic `.btn` classes, inline gaps, and undefined `gapN` classes.
+`npm run test:lint` checks the lint itself. CI (`.github/workflows/ci.yml`) runs
+both, plus the backend tests and the frontend build.
+
 ## Tests
 
 ```bash

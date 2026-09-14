@@ -43,7 +43,7 @@ export default function PathDecision({ value, onChange }) {
   const best = PATHS.reduce((a, b) => (totals[b] > totals[a] ? b : a), PATHS[0]);
 
   return (
-    <div className="fx col" style={{ gap: 28, maxWidth: 640 }}>
+    <div className="fx col gap28" style={{ maxWidth: 640 }}>
       <div className="fx col gap12">
         <div className="sectionHeading">Score the candidate paths</div>
         <div className="muted" style={{ fontSize: 14, lineHeight: 1.5 }}>

@@ -58,7 +58,7 @@ export default function StakeholderMatrix({ value, onChange }) {
     `${r.blockers} blocker${r.blockers === 1 ? "" : "s"}.`;
 
   return (
-    <div className="fx col" style={{ gap: 20, maxWidth: 640 }}>
+    <div className="fx col gap20" style={{ maxWidth: 640 }}>
       {stakeholders.length > 0 && (
         <div style={{ fontSize: 14, color: "var(--ink)" }}>{readinessText}</div>
       )}
@@ -78,7 +78,7 @@ export default function StakeholderMatrix({ value, onChange }) {
         </div>
       ))}
 
-      <div className="fx col" style={{ gap: 14 }}>
+      <div className="fx col gap14">
         <div className="fx col gap8">
           <div className="lbl">Name</div>
           <input className="field" type="text" value={fName} onChange={(e) => setName(e.target.value)} />

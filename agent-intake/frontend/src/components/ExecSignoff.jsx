@@ -88,7 +88,7 @@ export default function ExecSignoff({ value, onChange }) {
     });
 
   return (
-    <div className="fx col" style={{ gap: 28, maxWidth: 640 }}>
+    <div className="fx col gap28" style={{ maxWidth: 640 }}>
       <div className="fx col gap12">
         <div className="sectionHeading">Approvals recorded</div>
         {approvals.length === 0 && (

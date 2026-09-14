@@ -30,7 +30,7 @@ export default function CommentsPanel({ label = "", comments, onAdd }) {
   };
 
   return (
-    <div className="fx col" style={{ gap: 20, maxWidth: 640 }}>
+    <div className="fx col gap20" style={{ maxWidth: 640 }}>
       <div className="sectionHeading">{label ? `Comments — ${label}` : "Comments"}</div>
       {local.length > 0 ? (
         <div className="fx col gap16">
@@ -49,7 +49,7 @@ export default function CommentsPanel({ label = "", comments, onAdd }) {
       ) : (
         <div className="muted" style={{ fontSize: 14 }}>No comments yet.</div>
       )}
-      <div className="fx col" style={{ gap: 14 }}>
+      <div className="fx col gap14">
         <div className="fx col gap8">
           <div className="lbl">Your name</div>
           <input className="field" type="text" value={fAuthor} onChange={(e) => setAuthor(e.target.value)} />

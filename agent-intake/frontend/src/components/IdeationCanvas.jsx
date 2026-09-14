@@ -29,7 +29,7 @@ export default function IdeationCanvas({ value, onChange, resetKey }) {
   };
 
   return (
-    <div className="fx col" style={{ gap: 20, maxWidth: 640 }}>
+    <div className="fx col gap20" style={{ maxWidth: 640 }}>
       <div className="fx col gap8">
         <div className="lbl">Problem statement</div>
         <div className="help">Who has this problem and how often does it occur?</div>

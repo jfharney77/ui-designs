@@ -1,0 +1,41 @@
+/* Dell Support design tokens: the only file allowed to contain raw colors.
+ * Everything else uses these custom properties; `npm run lint:design`
+ * (scripts/lint-design.mjs) fails on raw hex/rgb/hsl anywhere else, on
+ * border-radius outside the allowed set, on serif stacks, and on the banned
+ * patterns (eyebrows, numbering, dividers, highlights, pills, icons). */
+:root {
+  /* Color */
+  --dell-blue: #0672cb;
+  --dell-blue-hover: #0059a8;
+  --blue-tint: #ebf5fc;
+  --ink: #161616;
+  --muted: #636363;
+  --border: #d2d2d2;
+  --surface: #ffffff;
+  --page-bg: #f5f6f7;
+  --error: #ce1126;
+  --print-ink: #000000;
+
+  /* Type */
+  --font-sans: "Roboto", "Helvetica Neue", Arial, sans-serif;
+
+  /* Radius: 2px for controls and rows, 4px for cards, round only for the done mark. */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-round: 50%;
+
+  /* Gap scale. The Claude Design runtime's gap atomics stop at gap24; the larger
+   * steps are defined here, and the .gapN utilities in styles.css use them. */
+  --gap-4: 4px;
+  --gap-8: 8px;
+  --gap-12: 12px;
+  --gap-14: 14px;
+  --gap-16: 16px;
+  --gap-20: 20px;
+  --gap-24: 24px;
+  --gap-28: 28px;
+  --gap-32: 32px;
+  --gap-36: 36px;
+  --gap-40: 40px;
+  --gap-48: 48px;
+}

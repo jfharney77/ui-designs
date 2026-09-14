@@ -1,25 +1,13 @@
-/* Dell Support look-and-feel — tokens lifted directly from the design handoff. */
-:root {
-  --dell-blue: #0672cb;
-  --dell-blue-hover: #0059a8;
-  --blue-tint: #ebf5fc;
-  --ink: #161616;
-  --muted: #636363;
-  --border: #d2d2d2;
-  --surface: #ffffff;
-  --page-bg: #f5f6f7;
-  --error: #ce1126;
-}
-
+/* Dell Support look-and-feel. Tokens live in tokens.css (imported first). */
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ink);
-  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 button,
@@ -43,19 +31,40 @@ textarea {
   justify-content: space-between;
 }
 .gap4 {
-  gap: 4px;
+  gap: var(--gap-4);
 }
 .gap8 {
-  gap: 8px;
+  gap: var(--gap-8);
 }
 .gap12 {
-  gap: 12px;
+  gap: var(--gap-12);
+}
+.gap14 {
+  gap: var(--gap-14);
 }
 .gap16 {
-  gap: 16px;
+  gap: var(--gap-16);
+}
+.gap20 {
+  gap: var(--gap-20);
+}
+.gap24 {
+  gap: var(--gap-24);
+}
+.gap28 {
+  gap: var(--gap-28);
 }
 .gap32 {
-  gap: 32px;
+  gap: var(--gap-32);
+}
+.gap36 {
+  gap: var(--gap-36);
+}
+.gap40 {
+  gap: var(--gap-40);
+}
+.gap48 {
+  gap: var(--gap-48);
 }
 
 .muted {
@@ -75,19 +84,19 @@ textarea {
 
 /* Step tracker */
 .stepRow {
-  gap: 8px;
+  gap: var(--gap-8);
 }
 .stepBox {
   flex: 1 1 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--gap-8);
   min-height: 48px;
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 2px;
-  background: #ffffff;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   font-size: 14px;
   font-weight: 400;
   color: var(--muted);
@@ -111,9 +120,9 @@ textarea {
 
 /* Cards */
 .card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
 }
 .wzCard {
   padding: 40px;
@@ -127,12 +136,12 @@ textarea {
 /* Contract rows */
 .contractBox {
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 16px 20px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--gap-24);
 }
 .contractName {
   font-size: 15px;
@@ -143,8 +152,8 @@ textarea {
 .modeBtn {
   padding: 10px 20px;
   border: 1px solid var(--border);
-  border-radius: 2px;
-  background: #ffffff;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--muted);
   font-size: 14px;
   font-weight: 400;
@@ -160,7 +169,7 @@ textarea {
 .wzBtn {
   font-size: 14px;
   font-weight: 700;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 12px 24px;
   cursor: pointer;
   font-family: inherit;
@@ -171,7 +180,7 @@ textarea {
 }
 .wzBtnPrimary {
   background: var(--dell-blue);
-  color: #ffffff;
+  color: var(--surface);
   border: 1px solid var(--dell-blue);
 }
 .wzBtnPrimary:hover {
@@ -179,7 +188,7 @@ textarea {
   border-color: var(--dell-blue-hover);
 }
 .wzBtnSecondary {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--dell-blue);
   border: 1px solid var(--dell-blue);
 }
@@ -187,7 +196,7 @@ textarea {
   background: var(--blue-tint);
 }
 .wzBtnDisabled {
-  background: #ffffff;
+  background: var(--surface);
   color: var(--muted);
   border: 1px solid var(--border);
   cursor: default;
@@ -202,9 +211,9 @@ textarea {
 .doneMark {
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--dell-blue);
-  color: #ffffff;
+  color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -231,10 +240,10 @@ textarea {
 }
 .sel {
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 14px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ink);
   max-width: 420px;
 }
@@ -243,11 +252,11 @@ textarea {
   max-width: 640px;
   box-sizing: border-box;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 14px;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--surface);
   resize: vertical;
 }
 .field:focus {
@@ -259,11 +268,11 @@ textarea {
   max-width: 560px;
   box-sizing: border-box;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 14px;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--surface);
 }
 .inp:focus {
   outline: none;
@@ -291,12 +300,12 @@ textarea {
 /* Roster / approval rows (child components) */
 .row {
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 16px 20px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--gap-24);
   max-width: 640px;
 }
 .rowName {
@@ -310,7 +319,7 @@ textarea {
 .chkRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-8);
   font-size: 14px;
   color: var(--ink);
 }
@@ -319,7 +328,7 @@ textarea {
 .grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr 1fr 1fr 0.6fr;
-  gap: 12px;
+  gap: var(--gap-12);
   align-items: center;
   max-width: 640px;
 }
@@ -336,11 +345,11 @@ textarea {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 14px;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--surface);
 }
 .cell:focus {
   outline: none;
@@ -356,7 +365,7 @@ textarea {
   width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 14px;
   line-height: 1.5;
@@ -390,7 +399,7 @@ textarea {
   .wzFooter {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: var(--gap-12);
   }
   .wzFooter .wzBtn {
     width: 100%;
@@ -408,7 +417,7 @@ textarea {
     display: none !important;
   }
   .pageBg {
-    background: #ffffff !important;
+    background: var(--surface) !important;
   }
   .contentCol {
     width: 100% !important;
@@ -425,6 +434,6 @@ textarea {
     display: none !important;
   }
   body {
-    color: #000000;
+    color: var(--print-ink);
   }
 }

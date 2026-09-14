@@ -379,11 +379,11 @@ export default function App() {
   return (
     <div className="fx col pageBg" data-screen-label="Agent Intake">
       {/* Top header */}
-      <div className="noPrint" style={{ background: "#fff", borderBottom: "1px solid var(--border)" }}>
+      <div className="noPrint" style={{ background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
         <div className="fx ac jb" style={{ width: "min(1180px,94vw)", margin: "0 auto", height: 56 }}>
-          <div className="fx ac" style={{ gap: 36 }}>
+          <div className="fx ac gap36">
             <img src="/delllogo.png" alt="Dell Technologies" style={{ height: 28, width: "auto", display: "block" }} />
-            <div className="fx ac navLinks" style={{ gap: 24, fontSize: 14, color: "var(--ink)" }}>
+            <div className="fx ac navLinks gap24" style={{ fontSize: 14, color: "var(--ink)" }}>
               <span>Products</span>
               <span>Solutions</span>
               <span>Services</span>
@@ -395,7 +395,7 @@ export default function App() {
       </div>
 
       {/* Intro band */}
-      <div style={{ background: "#fff" }}>
+      <div style={{ background: "var(--surface)" }}>
         <div className="fx col gap12" style={{ width: "min(960px,92vw)", margin: "0 auto", padding: "48px 0" }}>
           <div className="pageTitle">New agent intake process</div>
           <div className="muted" style={{ fontSize: 16, maxWidth: "64ch", lineHeight: 1.5 }}>
@@ -410,7 +410,7 @@ export default function App() {
         style={{ width: "min(960px,92vw)", margin: "0 auto", padding: "32px 0 80px" }}
       >
         {/* Step tracker */}
-        <div className="fx stepRow noPrint" style={{ gap: 8 }} role="list">
+        <div className="fx stepRow noPrint gap8" role="list">
           {steps.map((s, i) => (
             <div className={s.cls} role="listitem" aria-current={s.aria} key={i}>
               {s.done && <span className="check">✓</span>}
@@ -422,7 +422,7 @@ export default function App() {
         {!submitted && (
           <div className="card fx col wzCard">
             {state.draftRestoredAt !== "" && (
-              <div className="fx ac jb noPrint" style={{ marginBottom: 20, gap: 16 }}>
+              <div className="fx ac jb noPrint gap16" style={{ marginBottom: 20 }}>
                 <div className="muted" style={{ fontSize: 14 }}>{draftNote}</div>
                 <button className="wzBtn wzBtnSecondary wzBtnSmall" onClick={discardDraft}>
                   Discard draft
@@ -435,7 +435,7 @@ export default function App() {
             </div>
 
             {step === 1 && (
-              <div className="fx col" style={{ gap: 28, marginTop: 28 }}>
+              <div className="fx col gap28" style={{ marginTop: 28 }}>
                 <div className="fx col gap8">
                   <div className="fieldLabel">Start from an intake type</div>
                   <select
@@ -470,7 +470,7 @@ export default function App() {
             )}
 
             {step === 2 && (
-              <div className="fx col" style={{ gap: 28, marginTop: 28 }}>
+              <div className="fx col gap28" style={{ marginTop: 28 }}>
                 <StakeholderMatrix
                   value={state.stakeholders}
                   onChange={(full) => patch({ stakeholders: full })}
@@ -482,7 +482,7 @@ export default function App() {
             )}
 
             {step === 3 && (
-              <div className="fx col" style={{ gap: 28, marginTop: 28 }}>
+              <div className="fx col gap28" style={{ marginTop: 28 }}>
                 <ExecSignoff value={state.signoff} onChange={(full) => patch({ signoff: full })} />
                 <div className="noPrint">
                   <CommentsPanel key={`c3-${step}`} label={def.title} comments={stepComments} onAdd={addComment} />
@@ -491,7 +491,7 @@ export default function App() {
             )}
 
             {step === 4 && (
-              <div className="fx col" style={{ gap: 28, marginTop: 28 }}>
+              <div className="fx col gap28" style={{ marginTop: 28 }}>
                 <div className="fx col gap12">
                   <div className="sectionHeading">Agent contracts</div>
                   {contracts.length === 0 && (
@@ -550,7 +550,7 @@ export default function App() {
                   />
                 ) : (
                   <div className="fx col gap16">
-                    <div className="fx" style={{ gap: 8 }}>
+                    <div className="fx gap8">
                       <button
                         className={"modeBtn" + (state.entryMode === "manual" ? " modeBtnActive" : "")}
                         onClick={() => patch({ entryMode: "manual" })}
@@ -583,7 +583,7 @@ export default function App() {
             )}
 
             {step === 5 && (
-              <div className="fx col" style={{ gap: 28, marginTop: 28 }}>
+              <div className="fx col gap28" style={{ marginTop: 28 }}>
                 <div className="fx col gap16">
                   <div className="sectionHeading">Review</div>
                   {summaryRows.map((r, i) => (
