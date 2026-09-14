@@ -59,10 +59,34 @@ function freshState() {
     pathdecision: null,
     comments: { 1: [], 2: [], 3: [], 4: [], 5: [] },
     gateError: "",
+    checking: false,
     backendNote: "",
     draftRestoredAt: "",
   };
 }
+
+// The record the server judges: the same shape whether checking a step or submitting.
+function buildPayload(st) {
+  const commentsByTitle = {};
+  DEFS.forEach((def, i) => {
+    commentsByTitle[def.title] = st.comments[i + 1] || [];
+  });
+  return {
+    steps: DEFS.map((x) => x.title),
+    intake_type: st.intake_type,
+    ideation: st.ideation,
+    stakeholders: st.stakeholders,
+    signoff: st.signoff,
+    contracts: st.contracts,
+    pathdecision: st.pathdecision,
+    comments: commentsByTitle,
+  };
+}
+
+const failureText = (failures) => failures.map((f) => f.message).join(" ");
+
+const unreachableText = () =>
+  `Can't reach the intake service at ${API_BASE}, so this step can't be checked. Your draft is saved in this browser. Start the backend and try again.`;
 
 function loadDraft() {
   try {
@@ -97,6 +121,10 @@ export default function App() {
   });
 
   const patch = (p) => setState((s) => ({ ...s, ...p }));
+
+  // Async handlers (and the keyboard listener bound once) read the latest state here.
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const hasWork = (st) => {
     const anyComments = [1, 2, 3, 4, 5].some((k) => (st.comments[k] || []).length > 0);
@@ -154,29 +182,37 @@ export default function App() {
     }
   };
 
-  const gateMessage = (st) => {
-    const readiness = st.stakeholders?.readiness ?? null;
-    if (st.step === 2 && readiness && readiness.blockers > 0)
-      return "Resolve blocker stances before continuing.";
-    if (st.step === 3 && !(st.signoff && st.signoff.approved))
-      return "Exec sign-off requires at least one approval and no rejections.";
-    if (st.step === 4 && st.contracts.length === 0)
-      return "Define at least one agent contract before continuing.";
-    return "";
-  };
-
-  const goNext = () => {
-    setState((st) => {
-      if (st.submitted || st.step >= 5) return st;
-      const msg = gateMessage(st);
-      if (msg) return { ...st, gateError: msg };
-      return { ...st, step: st.step + 1, gateError: "" };
-    });
+  // Gates are decided by the server (backend/gates.py). The wizard advances only
+  // when POST /api/intakes/check says the current step and every earlier one pass.
+  const goNext = async () => {
+    const st = stateRef.current;
+    if (st.submitted || st.step >= 5 || st.checking) return;
+    patch({ checking: true, gateError: "" });
+    try {
+      const r = await fetch(`${API_BASE}/api/intakes/check?step=${st.step}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildPayload(st)),
+      });
+      if (!r.ok) {
+        patch({ checking: false, gateError: `The intake service couldn't check this step (status ${r.status}).` });
+        return;
+      }
+      const verdict = await r.json();
+      setState((s) => {
+        if (!verdict.ok) return { ...s, checking: false, gateError: failureText(verdict.failures) };
+        // Ignore a stale verdict if the user moved while the check was in flight.
+        if (s.step !== st.step) return { ...s, checking: false };
+        return { ...s, step: s.step + 1, checking: false, gateError: "" };
+      });
+    } catch {
+      patch({ checking: false, gateError: unreachableText() });
+    }
   };
 
   const goBack = () => {
     setState((st) => {
-      if (st.submitted || st.step <= 1) return st;
+      if (st.submitted || st.checking || st.step <= 1) return st;
       return { ...st, step: st.step - 1, gateError: "" };
     });
   };
@@ -234,43 +270,48 @@ export default function App() {
   const addContract = (c) =>
     setState((s) => ({ ...s, contracts: s.contracts.concat([c]), gateError: "" }));
 
-  const submit = () => {
-    const pd = state.pathdecision;
-    if (!(pd && pd.decided)) {
-      patch({ gateError: "Choose a delivery path and justification before submitting." });
+  // Submission is final only when the server accepts it. A gate failure sends the
+  // user back to the earliest step that failed, with the server's own message.
+  const submit = async () => {
+    const st = stateRef.current;
+    if (st.submitted || st.checking) return;
+    const payload = { completedAt: new Date().toISOString(), ...buildPayload(st) };
+    patch({ checking: true, gateError: "" });
+    let r;
+    try {
+      r = await fetch(`${API_BASE}/api/intakes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      patch({ checking: false, gateError: unreachableText() });
       return;
     }
-    const commentsByTitle = {};
-    DEFS.forEach((def, i) => {
-      commentsByTitle[def.title] = state.comments[i + 1] || [];
-    });
-    const payload = {
-      completedAt: new Date().toISOString(),
-      steps: DEFS.map((x) => x.title),
-      intake_type: state.intake_type,
-      ideation: state.ideation,
-      stakeholders: state.stakeholders,
-      signoff: state.signoff,
-      contracts: state.contracts,
-      pathdecision: pd,
-      comments: commentsByTitle,
-    };
-    patch({ submitted: true, gateError: "", backendNote: "", draftRestoredAt: "" });
+    if (r.status === 422) {
+      const body = await r.json().catch(() => null);
+      const failures = body?.detail?.failures;
+      if (Array.isArray(failures) && failures.length > 0) {
+        patch({ checking: false, step: failures[0].step, gateError: failureText(failures) });
+        return;
+      }
+    }
+    if (!r.ok) {
+      patch({ checking: false, gateError: `The intake service didn't save the intake (status ${r.status}).` });
+      return;
+    }
+    const record = await r.json().catch(() => ({}));
     clearDraft();
-    window.dispatchEvent(new CustomEvent("intake:submitted", { detail: payload }));
-    console.info("intake:submitted", payload);
-    fetch(`${API_BASE}/api/intakes`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error("status " + r.status);
-        patch({ backendNote: "Saved to backend." });
-      })
-      .catch(() => {
-        patch({ backendNote: "Backend offline — intake not persisted." });
-      });
+    patch({
+      submitted: true,
+      checking: false,
+      gateError: "",
+      draftRestoredAt: "",
+      backendNote: record.id ? `Saved as intake ${record.id}.` : "Saved.",
+    });
+    const detail = { ...payload, id: record.id };
+    window.dispatchEvent(new CustomEvent("intake:submitted", { detail }));
+    console.info("intake:submitted", detail);
   };
 
   const restart = () => {
@@ -571,11 +612,13 @@ export default function App() {
               </div>
               <div className="fx ac gap12">
                 {step < 5 ? (
-                  <button className="wzBtn wzBtnPrimary" onClick={goNext}>
+                  <button className="wzBtn wzBtnPrimary" onClick={goNext} disabled={state.checking} aria-busy={state.checking}>
                     Continue to {DEFS[step].title}
                   </button>
                 ) : (
-                  <button className="wzBtn wzBtnPrimary" onClick={submit}>Submit intake</button>
+                  <button className="wzBtn wzBtnPrimary" onClick={submit} disabled={state.checking} aria-busy={state.checking}>
+                    Submit intake
+                  </button>
                 )}
               </div>
             </div>

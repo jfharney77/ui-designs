@@ -19,13 +19,14 @@ try:
 except ImportError:  # python-dotenv is optional; env vars still work
     pass
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 import auth
 import db
+import gates
 import notify
 import reminders
 from ai.routes import router as ai_router
@@ -153,9 +154,21 @@ def get_intake(intake_id: str):
     return record
 
 
+@app.post("/api/intakes/check")
+def check_intake(body: IntakeIn, step: int = Query(5, ge=1, le=5)):
+    """Dry-run the gates up to `step`; persists nothing. The wizard advances only
+    when this says ok, so client and server cannot disagree about a gate."""
+    failures = gates.evaluate(body.model_dump(), through_step=step)
+    return {"ok": not failures, "step": step, "failures": failures}
+
+
 @app.post("/api/intakes", status_code=201)
 def create_intake(body: IntakeIn, identity: dict = Depends(auth.current_identity)):
-    record = db.create_intake(body.model_dump(), submitted_by=identity["username"])
+    payload = body.model_dump()
+    failures = gates.evaluate(payload)
+    if failures:
+        raise HTTPException(status_code=422, detail={"error": "gate_check_failed", "failures": failures})
+    record = db.create_intake(payload, submitted_by=identity["username"])
     notify.enqueue_for_intake(record["id"])
     return record
 

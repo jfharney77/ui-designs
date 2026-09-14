@@ -26,8 +26,13 @@ references** it was built from.
 4. **Spec Design** — define one or more agent contracts (name, description, latency, UCR); manual, JSON, or CSV entry.
 5. **Path Decision** — review the full record, score delivery paths, pick one with a justification, submit.
 
-On submit the wizard emits an `intake:submitted` event and POSTs the payload to
-`http://localhost:8500/api/intakes`.
+The gates are decided by the backend (`../backend/gates.py`), not by React state.
+Continue calls `POST /api/intakes/check?step=N` and advances only when the server
+says the step passes; the error shown is the server's message. Submit POSTs to
+`/api/intakes`, which enforces every gate again; a rejection sends you back to the
+earliest failing step. The `intake:submitted` event fires only after the server
+accepts the record. With the backend down, the wizard cannot advance (your draft
+is still saved in the browser).
 
 ## Run
 

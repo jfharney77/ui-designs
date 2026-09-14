@@ -116,8 +116,9 @@ back to the stub answer.
 
 Real and working:
 
-- Wizard frontend: all five gated steps, localStorage drafts, JSON/CSV
-  contract import with versioned schema validation, submit to port 8500
+- Wizard frontend: all five steps, with every gate decided by the backend
+  (`backend/gates.py`, via `POST /api/intakes/check`), localStorage drafts,
+  JSON/CSV contract import with versioned schema validation, submit to port 8500
 - `backend`: SQLite persistence of the full wizard payload, JWT auth with three
   seeded roles, status workflow with role gates, audit trail, print view,
   notification queue with retry/backoff, scheduled reminders (dev-grade: sha256
